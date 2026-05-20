@@ -1,6 +1,6 @@
 # Working Plan
 
-## Current Phase: 6 — Framework Integrations
+## Current Phase: 7 — Tier-2 Fill
 ## Status: COMPLETE
 
 ### Completed Phases
@@ -59,6 +59,17 @@ during Phase 8 (QA + voice unification).
 - [x] All have framework_commit_pinned and framework_pin_date frontmatter
 - [x] CI green
 
+### Phase 7 — Tier-2 Fill: COMPLETE
+37 chapter files across all sections (excluding paper stubs):
+- [x] Methods: DoRA, RLHF/PPO, ORPO, KTO, SimPO, full fine-tuning added
+- [x] Data: dataset survey, synthetic data chapters added
+- [x] Evaluation: benchmark guide added (with contamination treatment)
+- [x] Infrastructure: hardware guide, serving guide added
+- [x] Playbooks: domain adaptation, troubleshooting added
+- [x] 83 verified citations (added Touvron-2023 for Llama 2)
+- [x] 13 cross-references, all resolved
+- [x] CI green
+
 ### Session Log
 - 2026-05-20: Phases 0-4 completed in one session.
   - 82 verified citations in references.bib
@@ -72,3 +83,7 @@ during Phase 8 (QA + voice unification).
 - 2026-05-20: Phase 6 completed.
   - 12 framework chapters + 1 survey = 13 files
   - TRL, unsloth, LLaMA-Factory, PEFT, DeepSpeed, FSDP, Megatron, LitGPT, Accelerate, mlx-lm
+- 2026-05-20: Phase 7 completed.
+  - 13 Tier-2 chapters: DoRA, RLHF/PPO, ORPO, KTO, SimPO, full FT, dataset survey,
+    synthetic data, benchmarks, hardware, serving, domain adaptation, troubleshooting
+  - 37 total chapter files, 83 citations, 13 xrefs
