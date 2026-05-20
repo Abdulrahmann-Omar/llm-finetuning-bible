@@ -242,6 +242,9 @@ If MMLU drops >3 points, you're overfitting or using too high a learning rate. I
 3. **Model outputs gibberish.** Check your chat template. A template mismatch teaches the model a wrong conversation format.
 4. **No quality improvement.** 10k examples with 1 epoch is the minimum viable experiment. Try 3 epochs or use the full 200k dataset.
 5. **MMLU regression.** Learning rate too high or too many epochs. Reduce lr to 1e-4 or train for 1 epoch instead of 3.
+6. **Import errors.** Make sure all packages are compatible. A common issue: `trl` requires a specific minimum `transformers` version. Use `pip install trl --upgrade` which pulls compatible dependencies.
+7. **Slow training.** If throughput is <500 tok/s on RTX 4090, check that `packing=True` is set and that Flash Attention is installed (`pip install flash-attn`).
+8. **Model repeats itself.** High repetition in outputs usually indicates overfitting. Reduce epochs, increase dataset size, or add a repetition penalty at inference time.
 
 ## The complete pipeline diagram
 
@@ -258,6 +261,105 @@ graph TD
     ITERATE --> TRAIN
 ```
 
+## Hyperparameter tuning guide
+
+If your first run doesn't meet expectations, tune these parameters in order of impact:
+
+### Learning rate
+
+The single most important hyperparameter. For QLoRA on 8B models:
+
+| Learning rate | Effect | When to use |
+|--------------|--------|-------------|
+| 5e-5 | Conservative, low forgetting | When MMLU drops are a concern |
+| 1e-4 | Moderate, balanced | Good starting point if 2e-4 overfits |
+| 2e-4 | Standard QLoRA default | **Start here** |
+| 5e-4 | Aggressive, risks instability | Only for very large datasets (>100k) |
+
+**Tuning procedure:** If loss curves look unstable (spikes, NaN), halve the learning rate. If loss barely decreases, double it.
+
+### LoRA rank
+
+Higher rank = more trainable parameters = higher quality ceiling but more memory.
+
+| Rank | Trainable params (8B) | When to use |
+|------|----------------------|-------------|
+| 8 | ~21M (0.26%) | Tight memory budget, simple tasks |
+| 16 | ~42M (0.52%) | **Default — good balance** |
+| 32 | ~84M (1.04%) | Complex tasks, large datasets |
+| 64 | ~168M (2.08%) | Maximum quality, diminishing returns beyond this |
+
+At r=64, you're training 2% of the model. The quality gap vs full fine-tuning narrows significantly.
+
+### Epochs
+
+More epochs on the same data means more passes through each example. The risk is overfitting — the model memorizes training examples rather than learning general patterns.
+
+| Dataset size | Recommended epochs | Signs of overfitting |
+|-------------|-------------------|---------------------|
+| 1k examples | 3-5 | Training loss near 0, eval loss increasing |
+| 10k examples | 1-3 | Training loss stable but eval metrics plateau |
+| 50k+ examples | 1 | Almost never need more than 1 epoch |
+
+**Monitor:** Compare training loss at the end of each epoch. If it drops below 0.5, you're likely overfitting on instruction-following tasks.
+
+### Batch size
+
+Effective batch size = `per_device_train_batch_size × gradient_accumulation_steps × num_gpus`
+
+| Effective batch | Effect | Notes |
+|----------------|--------|-------|
+| 4 | Noisier gradients, faster convergence | Good for small datasets |
+| 16 | **Standard** | Good balance |
+| 32-64 | Smoother training, slower per-step | Better for large datasets |
+
+On a single 24GB GPU with QLoRA, `batch_size=2, grad_accum=8` gives effective 16.
+
+## Understanding training output
+
+### Loss curve interpretation
+
+A healthy QLoRA training run on 10k UltraChat examples looks like:
+
+```
+Step 25:  loss=2.15, lr=1.26e-04
+Step 50:  loss=1.45, lr=1.84e-04
+Step 75:  loss=1.18, lr=2.00e-04  ← warmup complete
+Step 100: loss=1.08, lr=1.98e-04
+Step 200: loss=0.98, lr=1.88e-04
+Step 300: loss=0.92, lr=1.71e-04
+Step 400: loss=0.88, lr=1.47e-04  ← approaching convergence
+Step 500: loss=0.86, lr=1.19e-04
+Step 600: loss=0.85, lr=0.88e-04  ← diminishing returns
+```
+
+**Warning signs:**
+- Loss stays above 1.5 after 100 steps: learning rate too low, or data format issue
+- Loss drops below 0.5: likely overfitting
+- Loss oscillates wildly: learning rate too high
+- Loss is NaN: switch to bf16, reduce learning rate, check for data issues
+
+### Memory monitoring
+
+During training, monitor GPU memory:
+
+```bash
+# In another terminal
+watch -n 1 nvidia-smi
+
+# Or from Python
+import torch
+print(f"Allocated: {torch.cuda.memory_allocated()/1e9:.1f}GB")
+print(f"Reserved:  {torch.cuda.memory_reserved()/1e9:.1f}GB")
+print(f"Max:       {torch.cuda.max_memory_allocated()/1e9:.1f}GB")
+```
+
+Expected memory usage for Llama-3.1-8B QLoRA r=16, batch=2, seq=2048:
+- Model loading: ~5GB (4-bit)
+- After adapter injection: ~5.3GB
+- Peak during training: ~12-14GB
+- If using gradient checkpointing: ~10-12GB
+
 ## Cross-references
 
 - When to fine-tune (decision tree): [W1](../01-foundations/01-when-to-finetune.md)
@@ -266,6 +368,89 @@ graph TD
 - Data charter (licensing): `docs/04-data/00-data-charter.md`
 - Eval charter: `docs/05-evaluation/00-eval-charter.md`
 - QLoRA lab: `labs/01-qlora-7b-consumer-gpu/`
+
+## Deploying your fine-tuned model
+
+After evaluation confirms quality, deploy the merged model:
+
+### Option 1: vLLM (GPU server)
+
+```bash
+pip install vllm
+
+# Serve the merged model
+vllm serve ./qlora-merged \
+    --dtype bfloat16 \
+    --max-model-len 4096 \
+    --port 8000
+
+# Test with curl
+curl http://localhost:8000/v1/chat/completions \
+    -H "Content-Type: application/json" \
+    -d '{
+        "model": "./qlora-merged",
+        "messages": [{"role": "user", "content": "Explain LoRA in one sentence."}]
+    }'
+```
+
+### Option 2: GGUF for CPU/Mac
+
+```bash
+# Convert to GGUF (requires llama.cpp)
+python convert_hf_to_gguf.py ./qlora-merged --outtype q4_k_m --outfile model.gguf
+
+# Serve with llama.cpp
+./llama-server -m model.gguf -c 4096 --port 8080
+```
+
+### Option 3: Ollama (easiest)
+
+```bash
+# Create Modelfile
+echo 'FROM ./qlora-merged' > Modelfile
+ollama create my-model -f Modelfile
+ollama run my-model "Explain LoRA in one sentence."
+```
+
+## Experiment tracking
+
+Track your fine-tuning experiments systematically:
+
+```python
+import json
+from datetime import datetime
+
+experiment = {
+    "date": datetime.now().isoformat(),
+    "base_model": "meta-llama/Llama-3.1-8B",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "dataset_size": 10000,
+    "method": "qlora",
+    "hyperparameters": {
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "learning_rate": 2e-4,
+        "epochs": 1,
+        "batch_size": 2,
+        "grad_accum": 8,
+        "sequence_length": 2048,
+    },
+    "results": {
+        "training_loss_final": 0.85,
+        "training_time_minutes": 25,
+        "peak_vram_gb": 12.3,
+        "mmlu_5shot": None,  # Fill after eval
+        "ifeval": None,
+        "gsm8k_5shot": None,
+    },
+    "notes": "First run, default hyperparameters",
+}
+
+with open("experiments.jsonl", "a") as f:
+    f.write(json.dumps(experiment) + "\n")
+```
+
+Keep an `experiments.jsonl` file in your project root. After 5-10 experiments, you'll have a clear picture of which hyperparameters matter most for your use case. Review this log before starting each new experiment — the best next experiment is always informed by what you have already tried.
 
 ## Citations
 

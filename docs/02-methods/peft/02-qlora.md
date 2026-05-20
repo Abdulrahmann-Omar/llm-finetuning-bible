@@ -169,6 +169,187 @@ The re-quantization step is necessary because NF4 quantization from training is 
 
 4. **Paged optimizer CPU fallback.** When GPU memory is tight, the paged optimizer swaps optimizer states to CPU. This works correctly but can slow training by 20-40% due to PCIe bandwidth. Monitor GPU utilization — if it drops below 80%, you're paging.
 
+## NF4 quantization: the math
+
+Standard 4-bit integer quantization maps weights to 16 evenly spaced levels between the min and max values. This is suboptimal for neural network weights, which follow an approximately normal distribution N(0, sigma). Most weights cluster near zero, so evenly spaced levels waste precision in the tails and underrepresent the dense center.
+
+NF4 (4-bit NormalFloat) fixes this by placing quantization levels at the quantiles of the standard normal distribution. The procedure:
+
+1. Compute the 16 quantile boundaries of N(0, 1) that divide the distribution into 16 equal-probability bins. For a 4-bit data type with 16 levels, each level covers exactly 1/16 = 6.25% of the probability mass.
+2. The quantization levels are the midpoints (or expected values) within each bin. For example, the level representing the bin [Q(0/16), Q(1/16)] is the expected value of a standard normal truncated to that interval.
+3. To quantize a weight tensor: normalize the block to zero mean and unit variance (per block of 64 weights), then map each normalized weight to the nearest NF4 level.
+
+The resulting NF4 code has these properties:
+
+- Levels are denser near zero (where most weights live) and sparser in the tails.
+- For weights drawn from N(0, sigma), NF4 minimizes the expected quantization error across all possible 4-bit data types [DETTMERS-2023].
+- Compared to fp4 (4-bit floating point), NF4 reduces quantization error by ~20% for normally-distributed weights.
+
+### NF4 vs. fp4 vs. int4
+
+| Data type | Level spacing | Best for | Quantization error (normal weights) |
+|-----------|--------------|----------|--------------------------------------|
+| int4      | Uniform      | Uniform distributions | High (wastes bits on tails) |
+| fp4       | Log-scale    | Heavy-tailed distributions | Medium |
+| NF4       | Normal quantiles | Normal distributions | Lowest |
+
+Neural network weights are approximately normal, so NF4 wins. The gap is most pronounced for deeper layers where the weight distribution is tightest around zero.
+
+## Double quantization: detailed mechanics
+
+First-level quantization produces one fp32 scale factor per block of 64 weights. For a 7B model, that is 7B/64 = ~109M scale factors, each 4 bytes = ~437MB of overhead. This overhead partially negates the memory savings from 4-bit quantization.
+
+Double quantization compresses these scale factors:
+
+1. Group the fp32 scale factors into blocks of 256.
+2. Quantize each block of 256 scale factors to 8-bit (fp8) using absmax quantization, producing one additional fp32 scale-of-scales per 256 block.
+
+Memory accounting per parameter:
+
+| Component | Bits per param |
+|-----------|---------------|
+| NF4 weight | 4.0 |
+| First-level scale (fp32, per 64 weights) | 32/64 = 0.5 |
+| **Without double quant: total** | **4.5** |
+| Second-level scale factor (fp8, per 64 weights) | 8/64 = 0.125 |
+| Scale-of-scales (fp32, per 256 x 64 weights) | 32/16384 ≈ 0.002 |
+| **With double quant: total** | **4.127** |
+
+Savings: 4.5 - 4.127 = 0.373 bits per parameter. For a 7B model: 7B x 0.373 / 8 = ~326MB. Not transformative on its own, but it is free — double quantization adds negligible compute overhead.
+
+## Dequantization during the training forward pass
+
+During training, NF4 weights must be dequantized to bf16 for every forward pass computation. The dequantization path:
+
+```
+For each weight block (64 weights):
+    1. Load the fp8 scale factor for this block
+    2. Dequantize the fp8 scale to fp32 using the scale-of-scales
+    3. Load the 64 NF4 weight indices (4 bits each, packed into 32 bytes)
+    4. Look up each NF4 index in the NF4 codebook to get the normalized value
+    5. Multiply by the dequantized scale factor to get the bf16 weight
+    6. Use the bf16 weight in the matmul
+```
+
+This dequantization happens on every forward pass. It is not cached between steps because caching the full bf16 weights would defeat the purpose of quantization. The compute overhead is approximately 5-10% compared to a bf16 forward pass, dominated by the memory bandwidth of loading and unpacking 4-bit values.
+
+### Backward pass behavior
+
+Gradients flow through the dequantized bf16 weights as if they were normal bf16 parameters, but the gradients are not applied to the base model weights. Only the LoRA adapter matrices A and B receive gradient updates. The frozen 4-bit base model is treated as a fixed function during backpropagation. This means:
+
+- The 4-bit quantization error in the base weights is a constant bias, not a source of gradient noise.
+- The LoRA adapter learns to compensate for quantization artifacts in the base model, in addition to learning the target task.
+- This compensation explains part of the quality gap between QLoRA and bf16 LoRA: the adapter spends some of its capacity on "fixing" quantization errors instead of purely learning the task.
+
+## Memory breakdown across model sizes
+
+| Model | bf16 full FT | bf16 LoRA (r=16) | QLoRA (r=16) | QLoRA (r=32) |
+|-------|-------------|-------------------|---------------|---------------|
+| **1.5B (Qwen2.5-1.5B)** | | | | |
+| Base model | 3.0GB | 3.0GB | 1.0GB | 1.0GB |
+| Trainable params | 3.0GB (grads) + 9.0GB (Adam) | 0.01GB + 0.04GB | 0.01GB + 0.04GB | 0.02GB + 0.08GB |
+| Activations (bs=4, seq=2048) | 2.0GB | 2.0GB | 2.0GB | 2.0GB |
+| **Total** | **~17GB** | **~5.5GB** | **~3.5GB** | **~3.6GB** |
+| **Fits on** | A100 40GB | RTX 3060 12GB | RTX 3060 12GB | RTX 3060 12GB |
+| **7B (Llama-3.1-8B)** | | | | |
+| Base model | 16.0GB | 16.0GB | 4.5GB | 4.5GB |
+| Trainable params | 16.0GB + 48.0GB | 0.03GB + 0.13GB | 0.03GB + 0.13GB | 0.07GB + 0.26GB |
+| Activations (bs=4, seq=2048) | 8.0GB | 4.0GB | 3.0GB | 3.0GB |
+| **Total** | **~88GB** | **~20GB** | **~9.2GB** | **~9.5GB** |
+| **Fits on** | 2x A100 80GB | RTX 4090 24GB | T4 16GB | T4 16GB |
+| **13B (Llama-2-13B)** | | | | |
+| Base model | 26.0GB | 26.0GB | 7.3GB | 7.3GB |
+| Trainable params | 26.0GB + 78.0GB | 0.05GB + 0.21GB | 0.05GB + 0.21GB | 0.11GB + 0.42GB |
+| Activations (bs=2, seq=2048) | 6.0GB | 4.0GB | 3.5GB | 3.5GB |
+| **Total** | **~136GB** | **~30GB** | **~12.5GB** | **~13GB** |
+| **Fits on** | 4x A100 | A100 40GB | RTX 4090 24GB | RTX 4090 24GB |
+| **70B (Llama-3.1-70B)** | | | | |
+| Base model | 140.0GB | 140.0GB | 38.5GB | 38.5GB |
+| Trainable params | 140.0GB + 420.0GB | 0.26GB + 1.0GB | 0.26GB + 1.0GB | 0.53GB + 2.0GB |
+| Activations (bs=1, seq=2048) | 12.0GB | 8.0GB | 6.0GB | 6.0GB |
+| **Total** | **~712GB** | **~149GB** | **~47GB** | **~48.5GB** |
+| **Fits on** | 16x A100 | 2x A100 80GB | 1x A100 80GB | 1x A100 80GB |
+
+Key insight: QLoRA makes 70B model fine-tuning possible on a single A100. Without QLoRA, 70B models require multi-GPU setups even for LoRA.
+
+## QLoRA vs. GPTQ and AWQ for training
+
+GPTQ [FRANTAR-2023-GPTQ] and AWQ [LIN-2024-AWQ] are post-training quantization methods designed for inference. They can also be used as frozen base models for LoRA training, but there are important differences.
+
+| Property | QLoRA (bitsandbytes NF4) | GPTQ 4-bit | AWQ 4-bit |
+|----------|--------------------------|------------|-----------|
+| Quantization method | Per-block absmax with NF4 codebook | Layer-wise optimal rounding (calibration data) | Activation-aware weight quantization |
+| Calibration data required | No | Yes (128-1024 samples) | Yes (128-1024 samples) |
+| Dequantization during training | Block-wise, on-the-fly | Kernel-fused, optimized for throughput | Kernel-fused, optimized for throughput |
+| Training throughput | Baseline | 10-20% faster (better kernels) | 10-20% faster (better kernels) |
+| Quantization quality | Good for training | Better for inference | Best for inference |
+| Double quantization | Yes | No | No |
+| Gradient flow | Through dequant path (correct) | Through dequant path (correct) | Through dequant path (correct) |
+| Framework support | bitsandbytes + PEFT | AutoGPTQ + PEFT | AutoAWQ + PEFT |
+
+In practice, GPTQ and AWQ produce slightly lower quantization error than NF4 because they use calibration data to minimize reconstruction loss. However, for training purposes, NF4 is the standard choice because: (1) no calibration step needed, (2) double quantization saves memory, and (3) bitsandbytes integration with PEFT is mature and well-tested.
+
+If you already have a GPTQ or AWQ quantized model, you can train LoRA adapters on top of it using PEFT. The adapter quality is comparable to QLoRA. The main advantage is faster training throughput from optimized dequantization kernels.
+
+## QLoRA on different hardware tiers
+
+### T1: Consumer GPU (RTX 3090/4090, 24GB or T4 16GB)
+
+This is QLoRA's primary target. Constraints and recommendations:
+
+- **7B models:** batch_size=2-4, gradient_accumulation_steps=8-16, seq_len=2048. Training time: ~2 hours for 100k examples.
+- **13B models:** batch_size=1-2, gradient_accumulation=16-32, seq_len=1024-2048. Training time: ~5 hours for 100k examples. Tight on T4; comfortable on RTX 4090.
+- **70B models:** Does not fit on T1. Even QLoRA needs ~47GB.
+
+Practical tips for T1:
+
+```python
+# Maximize T4/RTX 4090 utilization
+training_args = SFTConfig(
+    per_device_train_batch_size=2,     # Keep low
+    gradient_accumulation_steps=16,     # Simulate larger batch
+    gradient_checkpointing=True,        # Trade compute for memory
+    max_seq_length=2048,                # Reduce if OOM
+    optim="paged_adamw_8bit",           # 8-bit Adam saves optimizer memory
+    bf16=True,                          # bf16 on Ampere+; fp16 on T4
+)
+```
+
+Note: The T4 does not natively support bf16. On T4, use `fp16=True` instead and set `bnb_4bit_compute_dtype=torch.float16`. Watch for NaN losses — if they appear, reduce learning rate or add gradient clipping.
+
+### T2: Single high-end GPU (A100 40-80GB, H100 80GB)
+
+On T2 hardware, QLoRA's memory savings let you either:
+
+1. **Train larger models:** 70B with QLoRA fits on 1x A100 80GB.
+2. **Use larger batch sizes on 7B:** batch_size=8-16, seq_len=4096. Faster convergence.
+3. **Run bf16 LoRA instead:** If the model fits in bf16, prefer bf16 LoRA over QLoRA for the small quality benefit. Use QLoRA only when bf16 LoRA does not fit.
+
+### T3: Multi-GPU (2-8x A100/H100)
+
+At T3, QLoRA is less critical because bf16 LoRA fits comfortably with model parallelism. However, QLoRA still has a use case: training 70B+ models on a single node without the complexity of FSDP or DeepSpeed. Load the 4-bit model with `device_map="auto"` across GPUs, attach LoRA adapters, and train. This avoids sharding configuration entirely.
+
+```python
+# Multi-GPU QLoRA without FSDP
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    quantization_config=bnb_config,
+    device_map="auto",  # Spreads layers across available GPUs
+)
+```
+
+The downside: `device_map="auto"` uses naive pipeline parallelism, which has lower GPU utilization than FSDP. For maximum throughput on multi-GPU, use bf16 LoRA with FSDP instead.
+
+## Additional failure modes
+
+5. **Block size mismatch across checkpoints.** bitsandbytes uses a default block size of 64 weights for quantization. If you save a QLoRA checkpoint and load it with a different block size configuration, the scale factors will be misaligned and the model will produce garbage output. Always save and load with the same BitsAndBytesConfig.
+
+6. **Mixed-precision confusion in multi-GPU setups.** When using `device_map="auto"` with QLoRA, different layers may land on different GPUs. If one GPU is an older architecture (e.g., V100) mixed with newer GPUs (A100), bf16 compute may silently fall back to fp32 on the V100, causing memory overflows. Use homogeneous GPU setups for QLoRA training.
+
+7. **Adapter and base model version skew.** The adapter checkpoint stores the base model architecture metadata. If you update the base model version (e.g., from Llama-3.1-8B to Llama-3.1-8B-v2) but try to load an old adapter, the layer names or dimensions may mismatch. Always record the exact base model commit hash in your training logs.
+
+8. **Checkpoint merge on CPU OOM.** Merging a QLoRA adapter requires dequantizing the full model to bf16 in memory. For a 70B model, this needs ~140GB of RAM. If your machine has less RAM, the merge will fail or swap to disk and take hours. Run merges on machines with sufficient CPU memory, or use a streaming merge implementation.
+
 ## Cross-references
 
 - LoRA (full-precision variant): [M1](01-lora.md)

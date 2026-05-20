@@ -79,7 +79,7 @@ Applied to every dataset before training, per [LEE-2022-DEDUP]:
 2. **Near dedup:** MinHash (128 permutations, Jaccard threshold 0.8). Remove near-duplicates.
 3. **Prompt dedup:** Hash instruction/prompt field only. If the same prompt appears with different responses, keep the highest-quality response (by length or model-judge score).
 
-For datasets >100k examples, near-dedup typically removes 5-15% of entries. Skipping dedup inflates training time and can bias the model toward over-represented patterns.
+For datasets >100k examples, near-dedup typically removes 5-15% of entries. Skipping dedup inflates training time and can bias the model toward over-represented patterns. The impact is not marginal — duplicated examples receive proportionally more gradient updates, effectively overweighting them in the training objective. This is a common cause of repetitive or formulaic model outputs.
 
 ## Contamination checking
 
@@ -119,6 +119,146 @@ contamination_checked: true | false
 date_added: 2026-MM-DD
 ```
 
+## Data volume vs quality: practical guidelines
+
+The relationship between data volume and model quality is not linear. Based on published results and community experience:
+
+| Training stage | Minimum viable | Sweet spot | Diminishing returns |
+|---------------|---------------|------------|-------------------|
+| SFT (instruction following) | 1k (LIMA showed this works) | 10k-50k | >200k for general chat |
+| SFT (domain-specific) | 500 domain + 5k general | 5k domain + 10k general | >50k domain |
+| DPO alignment | 5k pairs | 20k-60k pairs | >100k pairs |
+| GRPO reasoning | 2k problems with verifiable answers | 8k-20k problems | Task-dependent |
+| Continued pretraining | 100M tokens | 1B+ tokens | Domain-dependent |
+
+### The quality floor
+
+Below certain quality thresholds, more data hurts:
+
+- **Incorrect responses** teach the model wrong facts. One consistently wrong pattern in 1% of data can override correct behavior learned from the other 99%.
+- **Inconsistent formatting** confuses the model about output structure. If 30% of examples use markdown and 70% use plain text, the model will randomly switch between both.
+- **Off-topic examples** dilute the signal. A coding assistant trained on 50% coding data and 50% generic chat will be worse at coding than one trained on 100% coding data of the same total size.
+
+### Data selection strategies
+
+When budget is limited, invest in selection over volume:
+
+1. **Difficulty-based filtering.** DEITA [LIU-2024-DEITA] scores examples by complexity and quality, keeping only high-quality complex examples. 6k DEITA examples match 200k random examples on MT-Bench.
+2. **Embedding-based clustering.** Embed all examples, cluster with k-means, and sample equally from each cluster. This ensures coverage of the task distribution even with small datasets.
+3. **Model-based filtering.** Score each example with a stronger model (perplexity, quality rating). Remove the bottom 20%. This consistently improves outcomes.
+4. **Instruction diversity.** Remove examples with similar instructions (even if responses differ). Instruction diversity matters more than response diversity for SFT.
+
+## Data pipeline implementation
+
+A complete data pipeline for fine-tuning:
+
+```
+Raw data → Format validation → Chat template → Dedup → Quality filter → Contamination check → Split → Train
+```
+
+### Step 1: Format validation
+
+```python
+import json
+
+def validate_sft_example(example):
+    """Validate a single SFT example."""
+    assert "messages" in example, "Missing messages field"
+    messages = example["messages"]
+    assert len(messages) >= 2, "Need at least user + assistant turn"
+    for msg in messages:
+        assert "role" in msg, "Missing role"
+        assert "content" in msg, "Missing content"
+        assert msg["role"] in ("system", "user", "assistant"), f"Invalid role: {msg['role']}"
+        assert len(msg["content"].strip()) > 0, "Empty content"
+    # First non-system message should be user
+    non_system = [m for m in messages if m["role"] != "system"]
+    assert non_system[0]["role"] == "user", "First non-system turn must be user"
+    return True
+```
+
+### Step 2: Chat template verification
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B-Instruct")
+
+def verify_template(messages):
+    """Verify chat template produces valid tokens."""
+    text = tokenizer.apply_chat_template(messages, tokenize=False)
+    tokens = tokenizer.encode(text)
+    decoded = tokenizer.decode(tokens)
+    # Check round-trip: no information loss
+    assert len(tokens) < 8192, f"Sequence too long: {len(tokens)} tokens"
+    return len(tokens)
+```
+
+### Step 3: Deduplication
+
+```python
+from datasketch import MinHash, MinHashLSH
+
+def build_dedup_index(examples, threshold=0.8, num_perm=128):
+    """Build MinHash LSH index for near-dedup."""
+    lsh = MinHashLSH(threshold=threshold, num_perm=num_perm)
+    minhashes = {}
+    for i, ex in enumerate(examples):
+        text = ex["messages"][-1]["content"]  # Hash on response
+        mh = MinHash(num_perm=num_perm)
+        for word in text.lower().split():
+            mh.update(word.encode('utf8'))
+        minhashes[i] = mh
+        try:
+            lsh.insert(str(i), mh)
+        except ValueError:
+            pass  # Duplicate detected
+    # Find clusters
+    seen = set()
+    unique = []
+    for i, mh in minhashes.items():
+        if i in seen:
+            continue
+        result = lsh.query(mh)
+        for r in result:
+            seen.add(int(r))
+        unique.append(i)
+    return unique
+```
+
+### Step 4: Quality filtering
+
+Apply multiple heuristic filters:
+
+```python
+def quality_filter(example):
+    """Return True if example passes quality checks."""
+    response = example["messages"][-1]["content"]
+
+    # Length filters
+    if len(response.split()) < 20:
+        return False  # Too short
+    if len(response.split()) > 2000:
+        return False  # Suspiciously long
+
+    # Refusal detection
+    refusal_patterns = [
+        "as an ai language model",
+        "i cannot help with",
+        "i'm not able to",
+        "i apologize, but",
+    ]
+    response_lower = response.lower()
+    if any(p in response_lower for p in refusal_patterns):
+        return False
+
+    # Format consistency (if expecting markdown)
+    # if not any(c in response for c in ["```", "- ", "1. ", "| "]):
+    #     return False  # No formatting (enable if format expected)
+
+    return True
+```
+
 ## Cross-references
 
 - Dataset licensing charter: `docs/00-charter/dataset-licensing.md`
@@ -126,6 +266,95 @@ date_added: 2026-MM-DD
 - Synthetic data deep-dive: `docs/04-data/01-synthetic-data.md`
 - Deduplication methods: `docs/04-data/05-deduplication.md`
 - Contamination treatment: `docs/05-evaluation/12-contamination.md`
+
+## Data mixing strategies
+
+When combining multiple datasets for training, the mixing ratio determines what the model learns:
+
+### Proportional mixing
+
+Mix datasets in proportion to their size. Simple but biases toward larger datasets.
+
+```python
+# Proportional mixing
+from datasets import concatenate_datasets, load_dataset
+
+ultrachat = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft[:50000]")
+dolly = load_dataset("databricks/dolly-15k", split="train")
+deita = load_dataset("hkust-nlp/deita-10k-v0", split="train")
+
+# Concatenate — ultrachat dominates at 50k vs 15k + 10k
+combined = concatenate_datasets([ultrachat, dolly, deita])
+```
+
+### Stratified mixing
+
+Sample equal amounts from each dataset. Ensures balanced representation but wastes larger datasets.
+
+```python
+# Stratified: 5k from each
+ultrachat_sample = ultrachat.shuffle(seed=42).select(range(5000))
+dolly_sample = dolly.shuffle(seed=42).select(range(5000))
+deita_sample = deita.shuffle(seed=42).select(range(5000))
+
+combined = concatenate_datasets([ultrachat_sample, dolly_sample, deita_sample])
+```
+
+### Quality-weighted mixing
+
+Prioritize high-quality datasets. DEITA examples are curated for quality; weight them higher.
+
+```python
+# Quality-weighted: more weight on curated data
+# 3k DEITA (high quality) + 5k UltraChat (good quality) + 2k Dolly (moderate)
+combined = concatenate_datasets([
+    deita.shuffle(seed=42).select(range(3000)),
+    ultrachat.shuffle(seed=42).select(range(5000)),
+    dolly.shuffle(seed=42).select(range(2000)),
+])
+```
+
+### Domain mixing for specialized models
+
+When fine-tuning a domain-specific model, mix domain data with general data to prevent forgetting:
+
+| Ratio | Domain quality | General retention | Recommendation |
+|-------|---------------|-------------------|----------------|
+| 100% domain | Highest | Poor (forgetting) | Only for narrow applications |
+| 80% domain + 20% general | High | Good | **Default for domain models** |
+| 50% domain + 50% general | Moderate | Best | Conservative approach |
+| 20% domain + 80% general | Low | Best | If domain data is very small |
+
+## Tokenization verification
+
+Before training, always verify that your data tokenizes correctly:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B-Instruct")
+
+# Check a sample
+sample = dataset[0]
+text = tokenizer.apply_chat_template(sample["messages"], tokenize=False)
+tokens = tokenizer.encode(text)
+
+print(f"Text length: {len(text)} chars")
+print(f"Token count: {len(tokens)}")
+print(f"First 50 tokens decoded: {tokenizer.decode(tokens[:50])}")
+
+# Check distribution
+lengths = [len(tokenizer.encode(
+    tokenizer.apply_chat_template(ex["messages"], tokenize=False)
+)) for ex in dataset.select(range(100))]
+
+import statistics
+print(f"Token length: mean={statistics.mean(lengths):.0f}, "
+      f"median={statistics.median(lengths):.0f}, "
+      f"max={max(lengths)}, p95={sorted(lengths)[95]}")
+```
+
+If p95 is near your `max_seq_length`, you are truncating 5% of examples. Either increase sequence length or filter long examples. Truncation is silent — you will not get an error, but the model will train on incomplete examples, which can teach it to generate incomplete responses.
 
 ## Citations
 

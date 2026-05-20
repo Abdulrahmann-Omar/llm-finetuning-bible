@@ -143,6 +143,163 @@ Every framework chapter in this repo includes:
 
 If the install command fails, the chapter is stale. Check the freshness log at `docs/03-frameworks/freshness-log.yml`.
 
+## Extended framework verdicts
+
+### LLaMA-Factory — the low-code option
+
+**Strength:** Web UI for configuring training runs. The lowest barrier to entry of any framework — click through model selection, dataset upload, hyperparameters, and launch. The YAML backend is similar to axolotl. Extremely popular in the Chinese ML community, with extensive documentation in both English and Chinese.
+
+**Weakness:** The web UI creates a false sense of understanding. Users launch training runs without knowing what hyperparameters mean or what the training loop does. When something fails, debugging through the UI layer is harder than debugging config files directly. The dependency on a running web server adds a failure mode that pure CLI tools avoid.
+
+**When to use:** Onboarding new team members. Quick experiments where you want to try multiple model/dataset/method combinations interactively. Teams that want a GUI for experiment tracking.
+
+**When NOT to use:** Production pipelines (use axolotl or torchtune for CI/CD integration). Custom training loops. When you need fine-grained control over data preprocessing.
+
+### PEFT — the adapter library
+
+PEFT is not a trainer. It provides LoRA, QLoRA, IA3, prefix tuning, AdaLoRA, and other adapter implementations as a library. Every trainer framework (axolotl, torchtune, TRL, LLaMA-Factory) calls PEFT under the hood for adapter management.
+
+**When to use PEFT directly:** (1) Building a custom training script from scratch. (2) Serving multiple LoRA adapters simultaneously with a single base model (PEFT's adapter merging and swapping APIs). (3) Converting between adapter formats.
+
+**Key API patterns:**
+
+```python
+from peft import get_peft_model, LoraConfig
+
+config = LoraConfig(
+    r=16,
+    lora_alpha=32,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+    lora_dropout=0.05,
+    task_type="CAUSAL_LM",
+)
+model = get_peft_model(base_model, config)
+model.print_trainable_parameters()
+# trainable params: 16,777,216 || all params: 6,754,054,144 || trainable%: 0.2484
+```
+
+### Megatron-LM — when you outgrow fine-tuning frameworks
+
+Megatron-LM is NVIDIA's framework for training and fine-tuning models at scales of 20B+ parameters across 8-1024+ GPUs. It implements tensor parallelism, pipeline parallelism, and sequence parallelism — distribution strategies that FSDP and DeepSpeed do not fully cover.
+
+**When Megatron matters:** When you need to fine-tune a 70B+ model with full parameter updates across 16+ GPUs, Megatron's parallelism strategies provide 20-40% better throughput than FSDP at that scale. Below 8 GPUs or for PEFT methods, Megatron is overkill.
+
+**The integration gap:** Megatron uses its own model format, optimizer, and data pipeline. Converting HuggingFace models to Megatron format and back is a multi-step process with known failure modes. NeMo (NVIDIA's higher-level framework) wraps Megatron and provides conversion scripts, but adds another dependency layer.
+
+### mlx-lm — Apple Silicon fine-tuning
+
+mlx-lm runs on Apple's MLX framework, targeting M1/M2/M3/M4 chips. It is the only viable option for fine-tuning on Mac hardware. Unified memory on Apple Silicon means a 64GB M2 Max can fine-tune models that would need a 48GB GPU on NVIDIA hardware, because the memory pool is shared between CPU and GPU.
+
+**Practical limits:** An M3 Max with 128GB can QLoRA-tune a 70B model, though at 3-5x slower throughput than an A100. For 7B models, an M2 Pro with 32GB handles QLoRA comfortably. SFT and DPO are not supported — only LoRA-family methods.
+
+## Version compatibility matrix
+
+Framework versions must align with their dependencies. Mismatches cause silent errors (wrong results) or loud errors (crashes on import). This matrix captures known-good combinations.
+
+| Framework | Version | transformers | peft | trl | torch | flash-attn | deepspeed | CUDA |
+|-----------|---------|-------------|------|-----|-------|------------|-----------|------|
+| axolotl | 0.6.0 | 4.46-4.48 | 0.14+ | 0.13+ | 2.4-2.5 | 2.6+ | 0.15+ | 12.1-12.4 |
+| axolotl | 0.5.x | 4.44-4.46 | 0.12+ | 0.11+ | 2.3-2.4 | 2.5+ | 0.14+ | 12.1-12.4 |
+| torchtune | 0.5.0 | N/A (native) | N/A | N/A | 2.5+ | N/A | N/A | 12.1-12.4 |
+| torchtune | 0.4.x | N/A | N/A | N/A | 2.4+ | N/A | N/A | 12.1-12.4 |
+| TRL | 0.13+ | 4.46+ | 0.14+ | - | 2.4+ | Optional | Optional | 12.1+ |
+| TRL | 0.11-0.12 | 4.44-4.46 | 0.12+ | - | 2.3+ | Optional | Optional | 12.1+ |
+| unsloth | 2025.3+ | 4.46+ | 0.14+ | 0.13+ | 2.4+ | Built-in | N/A | 12.1+ |
+| LLaMA-Factory | 0.9+ | 4.46+ | 0.14+ | 0.13+ | 2.4+ | 2.6+ | 0.15+ | 12.1-12.4 |
+
+**Reading the matrix:** "N/A" for torchtune means it does not depend on that library — it uses native PyTorch implementations. "Optional" means the framework works without it but can use it for acceleration.
+
+**Common version conflict symptoms:**
+
+| Symptom | Likely Cause | Fix |
+|---------|-------------|-----|
+| `ImportError: cannot import name 'prepare_model_for_kbit_training'` | peft version mismatch | Upgrade peft to 0.12+ |
+| `KeyError: 'sft'` in TRL | TRL version too old for current axolotl | Pin TRL to version in compatibility matrix |
+| `RuntimeError: FlashAttention only supports Ampere GPUs` | flash-attn built for wrong architecture | Rebuild flash-attn with correct CUDA arch |
+| `TypeError: __init__() got unexpected keyword argument 'attn_implementation'` | transformers version too old | Upgrade transformers to 4.44+ |
+| `NCCL timeout during FSDP init` | PyTorch/CUDA version mismatch across nodes | Ensure identical torch+CUDA versions on all nodes |
+
+## Migration guides between frameworks
+
+### Migrating from axolotl to torchtune
+
+**Why migrate:** You need to modify the training loop (custom loss, custom data augmentation per step), or you want fewer dependencies and more reproducibility.
+
+**Key differences to handle:**
+
+| axolotl concept | torchtune equivalent |
+|----------------|---------------------|
+| `datasets:` YAML block | Dataset class in recipe or config `dataset=` |
+| `adapter: qlora` + `load_in_4bit: true` | `quantizer:` config block with torchao |
+| `sample_packing: true` | Not built-in; requires custom dataset class |
+| `deepspeed:` config reference | FSDP via `tune run --nproc_per_node` |
+| `chat_template: llama3` | Tokenizer handles templates natively |
+| `micro_batch_size` / `gradient_accumulation_steps` | `batch_size` / `gradient_accumulation_steps` in config |
+
+**Migration steps:**
+
+1. Identify the torchtune recipe closest to your axolotl config (e.g., `lora_finetune_single_device` for single-GPU LoRA).
+2. Copy the recipe's default config and modify: model path, dataset, hyperparameters.
+3. Test on a 100-example subset before full training.
+4. Compare loss curves and eval metrics against the axolotl baseline.
+
+### Migrating from TRL to axolotl
+
+**Why migrate:** You want config-driven experimentation without rewriting Python for each experiment. You need multi-dataset mixing.
+
+**Key mapping:**
+
+```python
+# TRL Python code:
+from trl import SFTTrainer, SFTConfig
+training_args = SFTConfig(
+    output_dir="./output",
+    per_device_train_batch_size=2,
+    gradient_accumulation_steps=8,
+    learning_rate=2e-4,
+    num_train_epochs=3,
+    bf16=True,
+)
+```
+
+becomes:
+
+```yaml
+# axolotl YAML:
+micro_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 2e-4
+num_epochs: 3
+bf16: true
+output_dir: ./output
+```
+
+Most TRL `SFTConfig` / `DPOConfig` parameters have direct axolotl YAML equivalents. The exceptions: custom collators, custom data preprocessing functions, and callback hooks must be implemented as axolotl plugins or monkey-patches.
+
+## Community health metrics
+
+Framework longevity depends on community health. Dead projects leave you maintaining a fork.
+
+| Framework | GitHub Stars (approx) | Monthly Commits (2025 avg) | Open Issues | Median Issue Response | Bus Factor | Corporate Backing |
+|-----------|----------------------|---------------------------|-------------|----------------------|------------|-------------------|
+| axolotl | ~8,000 | 40-60 | ~200 | 2-5 days | 3-5 (Wing Lian + core team) | Community-funded |
+| torchtune | ~14,000 | 30-50 | ~100 | 1-3 days | 5+ (PyTorch team) | Meta |
+| TRL | ~10,000 | 50-80 | ~150 | 1-2 days | 5+ (HuggingFace team) | HuggingFace |
+| LLaMA-Factory | ~35,000 | 30-50 | ~300 | 3-7 days | 2-3 | Community |
+| unsloth | ~20,000 | 20-30 | ~100 | 1-3 days | 1-2 (Daniel Han) | Unsloth AI |
+| DeepSpeed | ~36,000 | 20-40 | ~500 | 5-14 days | 5+ (Microsoft) | Microsoft |
+| PEFT | ~17,000 | 30-50 | ~100 | 1-2 days | 5+ (HuggingFace) | HuggingFace |
+| Megatron-LM | ~10,000 | 10-20 | ~200 | 7-30 days | 3-5 (NVIDIA) | NVIDIA |
+| LitGPT | ~10,000 | 10-20 | ~50 | 3-7 days | 2-3 | Lightning AI |
+
+**Risk assessment by bus factor:**
+
+- **Low risk (bus factor 5+):** torchtune, TRL, PEFT, DeepSpeed. Corporate teams with multiple active maintainers.
+- **Medium risk (bus factor 3-4):** axolotl, Megatron-LM. Active communities but dependent on a small core team.
+- **Higher risk (bus factor 1-2):** unsloth, LLaMA-Factory. High-quality projects, but dependent on one or two individuals. Consider your exit strategy if the maintainer steps away.
+
+**The practical implication:** If you build a production pipeline on a framework, you are betting on that framework's continued maintenance. For production systems with multi-year lifetimes, prefer frameworks with corporate backing (torchtune, TRL) or plan to maintain a fork.
+
 ## Cross-references
 
 - Method taxonomy (what each framework supports): [M0](../02-methods/00-taxonomy.md)

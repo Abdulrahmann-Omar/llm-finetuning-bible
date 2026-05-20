@@ -164,6 +164,116 @@ graph TD
     Q7 -->|No| LORA_PATH[LoRA on A100+]
 ```
 
+## Deeper method family descriptions
+
+### Full parameter fine-tuning: what actually happens
+
+In full parameter fine-tuning, every weight matrix in the model receives gradient updates. For a 7B parameter model using AdamW, this means the optimizer maintains two additional copies of every parameter (first and second moment estimates). The memory breakdown:
+
+| Component | Size (7B model, bf16) | Notes |
+|-----------|----------------------|-------|
+| Model parameters | 14 GB | 7B params x 2 bytes (bf16) |
+| Gradients | 14 GB | Same size as parameters |
+| Optimizer states (AdamW) | 28 GB | 2 states x 14 GB each (fp32) |
+| Activations (batch=1, seq=2048) | ~2-6 GB | Depends on architecture, increases with batch size |
+| **Total minimum** | **~58-62 GB** | Before activation checkpointing |
+
+With gradient checkpointing enabled, activation memory drops significantly (trading ~30% more compute for ~60% less activation memory), bringing the total to roughly 42-48 GB for a 7B model. This is why full fine-tuning of a 7B model fits on a single 80GB A100 but not on a 48GB A6000 without additional tricks.
+
+**Continued pretraining vs instruction tuning:** These are both full FT but differ in data format and objective. Continued pretraining uses raw text with a standard next-token prediction loss — the model sees domain text and learns domain vocabulary, phrasing, and implicit knowledge. Instruction tuning uses (instruction, response) pairs and masks the loss on the instruction tokens so the model only learns to generate responses. Continued pretraining is a prerequisite when the domain is far from the base model's training distribution (medical, legal, non-English languages with low representation). Instruction tuning assumes the model already has the knowledge and just needs to learn to follow instructions.
+
+**The continued pretraining recipe:** (1) Collect 1M-100M tokens of domain text. (2) Train with a learning rate 10-50x lower than pretraining (1e-5 to 5e-5 for a 7B model). (3) Use a short warmup (2-5% of steps) and cosine decay. (4) Monitor perplexity on a held-out domain set AND a general benchmark (HellaSwag, ARC) to detect forgetting. (5) Follow with instruction tuning on domain-specific (instruction, response) pairs.
+
+### Parameter-efficient methods: beyond LoRA
+
+LoRA dominates, but understanding the alternatives clarifies when LoRA is not enough.
+
+**IA3 (Infused Adapter by Inhibiting and Amplifying Inner Activations):** Instead of adding low-rank matrices, IA3 learns three vectors that rescale the key, value, and feedforward activations. Total trainable parameters for a 7B model: ~500K (vs 17M for LoRA r=16). IA3 trains faster per step but converges to lower quality on tasks requiring significant behavioral change. Use IA3 when you have extreme memory constraints or very simple adaptation tasks (e.g., adjusting output verbosity).
+
+**Prefix tuning:** Prepends learnable "virtual tokens" to the key and value matrices at each layer. These virtual tokens act like a persistent prompt that the model conditions on, but they are continuous vectors in embedding space rather than discrete tokens. Prefix tuning works well for generation tasks (summarization, translation) but underperforms LoRA on classification and complex reasoning. The key advantage: prefix parameters are completely independent of the base model, so you can swap prefixes without reloading the model — useful for multi-tenant serving.
+
+**GaLore (Gradient Low-Rank Projection):** Instead of adding low-rank adapter matrices, GaLore projects the gradients themselves into a low-rank subspace during training. This reduces optimizer memory (the optimizer states are maintained in the projected space, not the full parameter space) while still updating all parameters. GaLore is not a PEFT method in the traditional sense — it updates every weight, but does so memory-efficiently. Use GaLore when you want full-FT quality with PEFT-level memory.
+
+**DoRA (Weight-Decomposed Low-Rank Adaptation):** Decomposes each weight matrix into a magnitude component and a direction component, then applies LoRA only to the direction component. The magnitude is trained separately as a learnable vector. This decomposition more closely mimics how full fine-tuning updates weights (empirically, full FT changes direction more than magnitude). DoRA shows consistent 0.5-1.5 point gains over LoRA on instruction-following benchmarks, at negligible additional parameter cost. Use DoRA as a drop-in replacement for LoRA when every quality point matters and your framework supports it (TRL, axolotl both support DoRA).
+
+### Preference alignment: engineering considerations
+
+**Data format matters more than method choice.** DPO, IPO, SimPO, and ORPO all require (chosen, rejected) pairs. The quality of these pairs has more impact on final model quality than the choice between methods. A common pipeline:
+
+1. Generate N responses per prompt from your SFT model (N=4-8).
+2. Score each response with a reward model or human annotators.
+3. Pair the highest-scoring with the lowest-scoring response for each prompt.
+4. Filter out pairs where the score gap is too small (<0.5 on a 5-point scale) — ambiguous pairs hurt training.
+
+**KTO data collection is cheaper.** KTO needs only binary labels (good/bad) per response, not pairs. This means your annotators make a single judgment per example instead of comparing two. Annotation throughput roughly doubles. KTO quality is typically 1-3 points below DPO on standard benchmarks, but the cheaper data collection can let you train on 2-3x more data, which may close the gap.
+
+**Reference model cost.** DPO and IPO require computing log-probabilities under both the training model and a frozen reference model (usually the SFT checkpoint). This doubles GPU memory during training. SimPO and ORPO eliminate the reference model, halving alignment training memory. For a 7B model with LoRA, DPO needs ~24GB (model + reference + adapters), while SimPO needs ~16GB.
+
+## Training cost estimates per method
+
+Costs are approximate, based on cloud GPU pricing (A100 80GB at $2/hr, H100 at $3.50/hr, RTX 4090 at $0.40/hr) and typical training configurations. Assumes 7B parameter model, 10,000 training examples, 3 epochs, sequence length 2048.
+
+| Method | GPU | Time | Cloud Cost | Notes |
+|--------|-----|------|-----------|-------|
+| QLoRA (r=16) | 1x RTX 4090 | 2-4 hrs | $0.80-1.60 | Cheapest path |
+| QLoRA (r=16) | 1x A100 80GB | 1-2 hrs | $2-4 | Faster, same quality |
+| LoRA (r=16, bf16) | 1x A100 80GB | 1-2 hrs | $2-4 | Slightly faster than QLoRA |
+| LoRA (r=64, bf16) | 1x A100 80GB | 1.5-3 hrs | $3-6 | Higher quality ceiling |
+| Full SFT (bf16) | 2x A100 80GB (FSDP) | 3-6 hrs | $12-24 | Minimum for 7B full FT |
+| Full SFT (bf16) | 4x A100 80GB (FSDP) | 1.5-3 hrs | $12-24 | Same cost, faster wall clock |
+| Continued pretrain (1M tokens) | 4x A100 80GB | 4-8 hrs | $16-32 | Before SFT stage |
+| DPO (LoRA) | 1x A100 80GB | 2-4 hrs | $4-8 | Needs reference model in memory |
+| DPO (LoRA) + SFT stage | 1x A100 80GB | 4-8 hrs total | $8-16 | Two-stage pipeline |
+| SimPO (LoRA) | 1x RTX 4090 | 3-5 hrs | $1.20-2.00 | No reference model |
+| GRPO (LoRA) | 2x A100 80GB | 6-12 hrs | $24-48 | Rollout generation is expensive |
+| KTO (LoRA) | 1x A100 80GB | 2-3 hrs | $4-6 | Similar to DPO |
+
+For 70B models, multiply GPU count by 8-10x and time by 2-3x. A full SFT of a 70B model on 10k examples typically requires 8x A100s for 12-24 hours ($200-400).
+
+## Method selection decision tree with hardware constraints
+
+```mermaid
+graph TD
+    START[Select fine-tuning method] --> HW{What hardware do you have?}
+
+    HW -->|Single consumer GPU<br/>RTX 3090/4090, 24GB| CONSUMER_PATH
+    HW -->|Single datacenter GPU<br/>A100/H100, 40-80GB| SINGLE_DC
+    HW -->|Multi-GPU cluster<br/>2-8 GPUs| MULTI_PATH
+    HW -->|Large cluster<br/>8+ GPUs| LARGE_PATH
+
+    CONSUMER_PATH{What is your goal?}
+    CONSUMER_PATH -->|Style/format change| QLORA_CONS[QLoRA r=16-32<br/>~6-10 GB VRAM]
+    CONSUMER_PATH -->|Alignment| SIMPO_CONS[QLoRA SFT then SimPO<br/>No reference model needed<br/>~10-14 GB VRAM]
+    CONSUMER_PATH -->|Capability improvement| QLORA_HIGH_CONS[QLoRA r=64<br/>All linear layers<br/>~12-16 GB VRAM]
+
+    SINGLE_DC{What is your goal?}
+    SINGLE_DC -->|Style/format change| LORA_DC[LoRA r=16-32, bf16<br/>~20-25 GB VRAM]
+    SINGLE_DC -->|Alignment| DPO_DC[LoRA SFT then DPO<br/>~40-50 GB VRAM<br/>Fits on A100 80GB]
+    SINGLE_DC -->|Deep behavior change| FULL_DC[Full SFT with<br/>gradient checkpointing<br/>~48-60 GB VRAM]
+
+    MULTI_PATH{What is your goal?}
+    MULTI_PATH -->|Maximum quality| FULL_MULTI[Full SFT with FSDP<br/>Then DPO stage]
+    MULTI_PATH -->|Reasoning| GRPO_MULTI[SFT then GRPO<br/>Needs rollout GPUs]
+    MULTI_PATH -->|Domain injection| CPT_MULTI[Continued pretrain<br/>Then SFT]
+
+    LARGE_PATH -->|Any| FULL_LARGE[Full SFT on large models<br/>70B+ with ZeRO-3<br/>or tensor parallelism]
+```
+
+### Quick reference: method by VRAM budget
+
+| Available VRAM | Model Size | Best Method | Expected Quality |
+|---------------|------------|-------------|------------------|
+| 8 GB | 3B | QLoRA r=8 | Good for simple tasks |
+| 16 GB | 7B | QLoRA r=16 | Production-viable for most tasks |
+| 24 GB | 7B | QLoRA r=32-64 | Strong quality, all linear layers |
+| 24 GB | 13B | QLoRA r=16 | Larger model, moderate adaptation |
+| 40 GB (A100 40GB) | 7B | LoRA r=32 bf16 | Near full-FT quality |
+| 80 GB (A100 80GB) | 7B | Full SFT | Quality ceiling |
+| 80 GB (A100 80GB) | 13B | LoRA r=64 bf16 | Strong quality |
+| 80 GB (A100 80GB) | 70B | QLoRA r=16 | Viable but tight |
+| 2x 80 GB | 70B | LoRA r=32 with FSDP | Production-grade |
+| 8x 80 GB | 70B | Full SFT with FSDP/ZeRO-3 | Quality ceiling |
+
 ## Cross-references
 
 - Individual method chapters: `docs/02-methods/peft/`, `docs/02-methods/alignment/`, `docs/02-methods/reasoning/`

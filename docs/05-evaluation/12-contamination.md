@@ -149,6 +149,169 @@ graph TD
     OPT3 --> CAVEAT[Mark score with<br/>contamination warning]
 ```
 
+## Implementing contamination checks in your pipeline
+
+### Automated check script
+
+```python
+#!/usr/bin/env python3
+"""Check training data for benchmark contamination."""
+import json
+from pathlib import Path
+from collections import defaultdict
+
+def load_benchmark_prompts():
+    """Load benchmark prompts for overlap checking."""
+    benchmarks = {}
+
+    # MMLU: load from lm-eval-harness task definitions
+    # Each subject has ~100-200 questions
+    mmlu_path = Path("~/.cache/huggingface/lm_eval/mmlu")
+    if mmlu_path.exists():
+        for subject_file in mmlu_path.glob("*.jsonl"):
+            prompts = [json.loads(l)["question"] for l in open(subject_file)]
+            benchmarks[f"mmlu_{subject_file.stem}"] = prompts
+
+    # GSM8K
+    try:
+        from datasets import load_dataset
+        gsm8k = load_dataset("openai/gsm8k", "main", split="test")
+        benchmarks["gsm8k"] = [ex["question"] for ex in gsm8k]
+    except Exception:
+        pass
+
+    return benchmarks
+
+def check_contamination(train_file, n=8, threshold=0.001):
+    """Run n-gram overlap check."""
+    # Load training data
+    train_texts = []
+    with open(train_file) as f:
+        for line in f:
+            ex = json.loads(line)
+            if "messages" in ex:
+                for msg in ex["messages"]:
+                    train_texts.append(msg["content"])
+            elif "text" in ex:
+                train_texts.append(ex["text"])
+
+    # Build training n-gram index
+    train_ngrams = set()
+    for text in train_texts:
+        tokens = text.lower().split()
+        for i in range(len(tokens) - n + 1):
+            train_ngrams.add(tuple(tokens[i:i+n]))
+
+    # Check each benchmark
+    benchmarks = load_benchmark_prompts()
+    results = {}
+    for bench_name, prompts in benchmarks.items():
+        total, found = 0, 0
+        contaminated_prompts = []
+        for prompt in prompts:
+            tokens = prompt.lower().split()
+            prompt_found = False
+            for i in range(len(tokens) - n + 1):
+                total += 1
+                if tuple(tokens[i:i+n]) in train_ngrams:
+                    found += 1
+                    prompt_found = True
+            if prompt_found:
+                contaminated_prompts.append(prompt[:100])
+
+        overlap = found / max(total, 1)
+        status = "FAIL" if overlap > threshold else "OK"
+        results[bench_name] = {
+            "overlap": overlap,
+            "status": status,
+            "contaminated_examples": len(contaminated_prompts),
+        }
+        print(f"  {bench_name}: {overlap:.4%} overlap — {status}")
+        if contaminated_prompts:
+            for p in contaminated_prompts[:3]:
+                print(f"    Example: {p}...")
+
+    return results
+```
+
+### Integration with training pipeline
+
+Add contamination checking as a pre-training validation step:
+
+```bash
+# In your training script, before starting training:
+python check_contamination.py \
+    --train-data path/to/train.jsonl \
+    --benchmarks mmlu,gsm8k,ifeval \
+    --n-gram 8 \
+    --threshold 0.001 \
+    --output runs/42/decontam.log
+
+# Fail the pipeline if contamination detected:
+if grep -q "FAIL" runs/42/decontam.log; then
+    echo "ERROR: Benchmark contamination detected. Clean data before training."
+    exit 1
+fi
+```
+
+### Cleaning contaminated data
+
+When contamination is detected, remove overlapping examples:
+
+```python
+def clean_dataset(train_examples, benchmark_prompts, n=8):
+    """Remove training examples that overlap with benchmarks."""
+    # Build benchmark n-gram set
+    bench_ngrams = set()
+    for prompt in benchmark_prompts:
+        tokens = prompt.lower().split()
+        for i in range(len(tokens) - n + 1):
+            bench_ngrams.add(tuple(tokens[i:i+n]))
+
+    # Filter training examples
+    clean = []
+    removed = 0
+    for ex in train_examples:
+        text = ex["messages"][-1]["content"] if "messages" in ex else ex.get("text", "")
+        tokens = text.lower().split()
+        contaminated = False
+        for i in range(len(tokens) - n + 1):
+            if tuple(tokens[i:i+n]) in bench_ngrams:
+                contaminated = True
+                break
+        if contaminated:
+            removed += 1
+        else:
+            clean.append(ex)
+
+    print(f"Removed {removed} contaminated examples ({removed/len(train_examples):.1%})")
+    return clean
+```
+
+## Contamination across model families
+
+Different base models have different levels of pretraining contamination:
+
+| Model family | Known pretraining contamination | Evidence |
+|-------------|--------------------------------|----------|
+| Llama 2/3 | Low-moderate (Meta filters benchmarks) | Meta's training data docs mention filtering |
+| Mistral/Mixtral | Unknown (no public data documentation) | No contamination report published |
+| Qwen | Moderate (web-crawled Chinese + English) | Community n-gram checks show overlap |
+| Phi | High (synthetic data from GPT-4, which knows benchmarks) | Phi-3 technical report acknowledges this |
+| GPT-4/Claude | Unknown (proprietary) | Cannot verify |
+
+Pretraining contamination means that even your base model's scores may be inflated. This is not hypothetical — independent evaluations have shown that some models score 5-10 points higher on contaminated benchmarks than on held-out equivalents of the same difficulty.
+
+### Mitigation for pretraining contamination
+
+You cannot fix pretraining contamination (you don't control pretraining data). But you can account for it:
+
+1. **Compare deltas, not absolutes.** Report "fine-tuned model improved X points over the same base model" rather than "fine-tuned model achieves Y% on MMLU."
+2. **Use fresh benchmarks.** IFEval, Arena Hard, and LiveBench are newer and less likely to appear in pretraining corpora.
+3. **Create custom evaluations.** A 100-question domain eval set that you never publish online is guaranteed uncontaminated. Fine-tuning can amplify this by further training on data that overlaps with the same benchmarks.
+
+**Practical implication:** Always compare your fine-tuned model against the same base model evaluated with the same harness. The absolute numbers matter less than the delta from base to fine-tuned.
+
 ## What this means for your project
 
 1. **Always run the overlap check.** It takes <5 minutes and can save you from publishing invalid results.
@@ -162,6 +325,97 @@ graph TD
 - Individual benchmark chapters (each with contamination section): `docs/05-evaluation/01-mmlu.md` through `docs/05-evaluation/11-helm.md`
 - Eval pitfalls: `docs/05-evaluation/14-eval-pitfalls.md`
 - Contamination checker tool: `tools/eval-contamination-check/check.py`
+
+## Advanced: perplexity-based contamination detection
+
+Beyond n-gram overlap, perplexity analysis can detect contamination that paraphrasing hides:
+
+### The intuition
+
+A contaminated model has lower perplexity on benchmark examples it memorized during training than on novel examples of similar difficulty. By comparing perplexity distributions, you can detect memorization even without access to the training data.
+
+```python
+import torch
+import numpy as np
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+def compute_perplexity(model, tokenizer, texts, batch_size=8):
+    """Compute per-example perplexity."""
+    perplexities = []
+    model.eval()
+    with torch.no_grad():
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i:i+batch_size]
+            encodings = tokenizer(batch, return_tensors="pt",
+                                 padding=True, truncation=True,
+                                 max_length=512).to(model.device)
+            outputs = model(**encodings, labels=encodings["input_ids"])
+            # Per-example loss
+            shift_logits = outputs.logits[..., :-1, :].contiguous()
+            shift_labels = encodings["input_ids"][..., 1:].contiguous()
+            loss_fct = torch.nn.CrossEntropyLoss(reduction="none")
+            losses = loss_fct(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1)
+            ).view(shift_labels.size())
+            # Mask padding
+            mask = (shift_labels != tokenizer.pad_token_id).float()
+            per_example_loss = (losses * mask).sum(dim=1) / mask.sum(dim=1)
+            perplexities.extend(torch.exp(per_example_loss).cpu().tolist())
+    return perplexities
+
+# Compare benchmark vs control
+benchmark_ppl = compute_perplexity(model, tokenizer, benchmark_texts)
+control_ppl = compute_perplexity(model, tokenizer, control_texts)
+
+# Statistical test
+from scipy import stats
+t_stat, p_value = stats.ttest_ind(benchmark_ppl, control_ppl)
+if p_value < 0.05 and np.mean(benchmark_ppl) < np.mean(control_ppl):
+    print(f"WARNING: Possible contamination (p={p_value:.4f})")
+    print(f"  Benchmark PPL: {np.mean(benchmark_ppl):.1f}")
+    print(f"  Control PPL:   {np.mean(control_ppl):.1f}")
+```
+
+### Choosing control texts
+
+The control set must match the benchmark in:
+- **Topic distribution:** Math questions vs math questions, not math vs poetry
+- **Difficulty level:** Grade school vs grade school, not grade school vs competition
+- **Length:** Similar token count distributions
+- **Temporal origin:** Fresh data (post-training cutoff) is the gold standard
+
+A good control set for GSM8K: math word problems from recent math competitions (2025-2026) at grade school difficulty.
+
+### Interpreting perplexity gaps
+
+| Benchmark PPL vs Control PPL | Interpretation |
+|------------------------------|----------------|
+| Within 10% | No contamination signal |
+| 10-30% lower on benchmark | Possible contamination — investigate further |
+| >30% lower on benchmark | Strong contamination signal |
+
+## Reporting contamination results
+
+Every eval result in this repository includes a contamination report:
+
+```yaml
+contamination_report:
+  method: n-gram overlap (8-gram)
+  training_data: HuggingFaceH4/ultrachat_200k (train_sft[:10000])
+  benchmarks_checked:
+    - name: mmlu
+      overlap: 0.02%
+      status: clean
+    - name: gsm8k
+      overlap: 0.00%
+      status: clean
+    - name: ifeval
+      overlap: 0.01%
+      status: clean
+  perplexity_check: not_performed
+  date: 2026-05-20
+```
 
 ## Citations
 

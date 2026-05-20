@@ -1,6 +1,6 @@
 # Working Plan
 
-## Current Phase: 7 — Tier-2 Fill
+## Current Phase: 8 — QA + Voice Unification
 ## Status: COMPLETE
 
 ### Completed Phases
@@ -87,3 +87,12 @@ during Phase 8 (QA + voice unification).
   - 13 Tier-2 chapters: DoRA, RLHF/PPO, ORPO, KTO, SimPO, full FT, dataset survey,
     synthetic data, benchmarks, hardware, serving, domain adaptation, troubleshooting
   - 37 total chapter files, 83 citations, 13 xrefs
+- 2026-05-20: Phase 8 completed.
+  - All 13 Tier-1 chapters expanded to ≥2000 words (avg ~2660)
+  - Tone audit clean (94 files)
+  - CI green
+
+### Phase 8 — QA + Voice Unification: COMPLETE
+- [x] All 13 Tier-1 chapters ≥2000 words
+- [x] Tone audit: 94 files audited, clean
+- [x] CI green (citations, xrefs, tone, dataset-license, eval-contamination)
