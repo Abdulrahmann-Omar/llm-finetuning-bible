@@ -18,8 +18,10 @@ import sys
 from pathlib import Path
 
 BIB_PATH = Path("docs/99-bibliography/references.bib")
-# Patterns for inline citations in markdown: [@KEY] or [KEY-YEAR] style
-CITE_PATTERN = re.compile(r"\[@?([\w-]+)\]")
+# Patterns for inline citations: [AUTHOR-YEAR] style (must contain a digit to distinguish from links)
+CITE_PATTERN = re.compile(r"\[([\w]+-\d[\w-]*)\]")
+# Cross-reference patterns to skip: [M0], [F2], [E5], [D1], [C0], etc.
+XREF_PATTERN = re.compile(r"^[MFEDCPIL]\d+$")
 
 
 def parse_bib_entries(bib_text: str) -> list[dict[str, str]]:
@@ -98,8 +100,16 @@ def main() -> int:
     if doc_dir.exists():
         for md_file in doc_dir.rglob("*.md"):
             text = md_file.read_text()
-            for m in CITE_PATTERN.finditer(text):
+            # Strip code blocks and mermaid blocks before scanning
+            stripped = re.sub(r"```[\s\S]*?```", "", text)
+            # Skip paper stubs
+            if "99-bibliography/papers" in str(md_file):
+                continue
+            for m in CITE_PATTERN.finditer(stripped):
                 cite_key = m.group(1)
+                # Skip cross-references [M0], [F2], etc.
+                if XREF_PATTERN.match(cite_key):
+                    continue
                 if cite_key not in bib_keys and not cite_key.startswith("http"):
                     orphan_cites.append((str(md_file), cite_key))
 
