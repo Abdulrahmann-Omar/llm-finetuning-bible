@@ -8,7 +8,8 @@ tier: T1
 
 The peer-grade reference on LLM fine-tuning: methods, frameworks, datasets, evaluations, infrastructure, and open problems. Written for the Staff ML Engineer who has already shipped a model and needs the canonical reference, not another tutorial.
 
-> **82 verified citations.** Every BibTeX entry resolves, every benchmark number has a receipt, every framework chapter pins a specific commit. CI enforces all of this automatically.
+> **83 verified citations. 37 chapters. 10 labs. 12 framework integrations. 8 CI tools enforcing every commit.**
+> Every BibTeX URL resolves, every benchmark number has a contamination check, every framework chapter pins a date. CI enforces all of this automatically.
 
 ## Why this exists
 
@@ -18,7 +19,7 @@ This repository fills the gap between "getting started" tutorials and the resear
 
 - **When to fine-tune** and when not to (the decision tree most teams skip)
 - **Every major method** from LoRA to GRPO, with mechanism, hyperparameters, failure modes, and reproducible examples
-- **11 frameworks** compared head-to-head with pinned commits and minimum working examples
+- **12 frameworks** compared head-to-head with pinned commits and minimum working examples
 - **26 datasets** audited for license, quality, and contamination status
 - **14 evaluation benchmarks** with contamination treatment protocols
 - **End-to-end playbooks** from first fine-tune through production deployment

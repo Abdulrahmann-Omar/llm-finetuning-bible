@@ -1,6 +1,6 @@
 # Working Plan
 
-## Current Phase: 8 — QA + Voice Unification
+## Current Phase: 9 — Marketing
 ## Status: COMPLETE
 
 ### Completed Phases
@@ -96,3 +96,9 @@ during Phase 8 (QA + voice unification).
 - [x] All 13 Tier-1 chapters ≥2000 words
 - [x] Tone audit: 94 files audited, clean
 - [x] CI green (citations, xrefs, tone, dataset-license, eval-contamination)
+
+### Phase 9 — Marketing: COMPLETE
+- [x] README updated with final stats (83 citations, 37 chapters, 10 labs, 12 frameworks)
+- [x] MARKETING.md with social media templates (Twitter, LinkedIn, HN, Reddit)
+- [x] CONTRIBUTING.md with contribution guidelines
+- [x] CI green
