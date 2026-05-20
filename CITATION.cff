@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this resource, please cite it as below."
+title: "LLM Fine-Tuning Bible"
+type: dataset
+authors:
+  - name: "llm-finetuning-bible contributors"
+repository-code: "https://github.com/llm-finetuning-bible/llm-finetuning-bible"
+license: Apache-2.0
+date-released: "2026-05-20"
