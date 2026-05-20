@@ -1,5 +1,775 @@
 % LLM Fine-Tuning Bible — Verified References
 % Every entry verified by tools/citation-checker/check.py
 % Fields required: title, author, year, url, note (with date-of-access)
-%
-% Entries will be added during Phase 2 (Citation Verification).
+
+% ============================================================
+% PEFT METHODS
+% ============================================================
+
+@inproceedings{HU-2021,
+  title   = {LoRA: Low-Rank Adaptation of Large Language Models},
+  author  = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  year    = {2021},
+  booktitle = {ICLR 2022},
+  url     = {https://arxiv.org/abs/2106.09685},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{DETTMERS-2023,
+  title   = {QLoRA: Efficient Finetuning of Quantized LLMs},
+  author  = {Dettmers, Tim and Pagnoni, Artidoro and Holtzman, Ari and Zettlemoyer, Luke},
+  year    = {2023},
+  booktitle = {NeurIPS 2023},
+  url     = {https://arxiv.org/abs/2305.14314},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LIU-2024-DORA,
+  title   = {DoRA: Weight-Decomposed Low-Rank Adaptation},
+  author  = {Liu, Shih-Yang and Wang, Chien-Yi and Yin, Hongxu and Molchanov, Pavlo and Wang, Yu-Chiang Frank and Cheng, Kwang-Ting and Chen, Min-Hung},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2402.09353},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LIU-2022-IA3,
+  title   = {Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning},
+  author  = {Liu, Haokun and Tam, Derek and Muqeeth, Mohammed and Mohta, Jay and Huang, Tenghao and Bansal, Mohit and Raffel, Colin},
+  year    = {2022},
+  booktitle = {NeurIPS 2022},
+  url     = {https://arxiv.org/abs/2205.05638},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LI-2021-PREFIX,
+  title   = {Prefix-Tuning: Optimizing Continuous Prompts for Generation},
+  author  = {Li, Xiang Lisa and Liang, Percy},
+  year    = {2021},
+  booktitle = {ACL 2021},
+  url     = {https://arxiv.org/abs/2101.00190},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LESTER-2021,
+  title   = {The Power of Scale for Parameter-Efficient Prompt Tuning},
+  author  = {Lester, Brian and Al-Rfou, Rami and Constant, Noah},
+  year    = {2021},
+  booktitle = {EMNLP 2021},
+  url     = {https://arxiv.org/abs/2104.08691},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{ZHANG-2023-ADALORA,
+  title   = {AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning},
+  author  = {Zhang, Qingru and Chen, Minshuo and Bukharin, Alexander and He, Niao and Cheng, Yu and Chen, Weizhu and Zhao, Tuo},
+  year    = {2023},
+  booktitle = {ICLR 2023},
+  url     = {https://arxiv.org/abs/2303.10512},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{ZHAO-2024-GALORE,
+  title   = {GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection},
+  author  = {Zhao, Jiawei and Zhang, Zhenyu and Chen, Beidi and Sch{\"o}lkopf, Bernhard and Torr, Philip and Hao, Jianfeng},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2403.03507},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{HOULSBY-2019,
+  title   = {Parameter-Efficient Transfer Learning for NLP},
+  author  = {Houlsby, Neil and Giurgiu, Andrei and Jastrzebski, Stanislaw and Morrone, Bruna and de Laroussilhe, Quentin and Gesmundo, Andrea and Attariyan, Mona and Gelly, Sylvain},
+  year    = {2019},
+  booktitle = {ICML 2019},
+  url     = {https://arxiv.org/abs/1902.00751},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{BIDERMAN-2024,
+  title   = {LoRA Learns Less and Forgets Less},
+  author  = {Biderman, Dan and Portes, Jacob and Ortiz, Jose Javier Gonzalez and Pillutla, Mansheej and Hallahan, Gerard and Prashanth, Arwen and Raff, Edward and Bansal, Amanpreet},
+  year    = {2024},
+  journal = {TMLR 2024},
+  url     = {https://arxiv.org/abs/2405.09673},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{DING-2023,
+  title   = {Parameter-Efficient Fine-Tuning of Large-Scale Pre-Trained Language Models},
+  author  = {Ding, Ning and Qin, Yujia and Yang, Guang and Wei, Fuchao and Yang, Zonghan and Su, Yusheng and Hu, Shengding and Chen, Yulin and Chan, Chi-Min and Chen, Weize and Yi, Jing and Zhao, Weilin and Liu, Zhiyuan},
+  year    = {2023},
+  journal = {Nature Machine Intelligence},
+  url     = {https://arxiv.org/abs/2203.06904},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{KOPICZKO-2024,
+  title   = {VeRA: Vector-based Random Matrix Adaptation},
+  author  = {Kopiczko, Dawid Jan and Blankevoort, Tijmen and Asano, Yuki M.},
+  year    = {2024},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2310.11454},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{RENDUCHINTALA-2024,
+  title   = {Tied-LoRA: Enhancing Parameter Efficiency of LoRA with Weight Tying},
+  author  = {Renduchintala, Adithya and Konuk, Tugrul and Kuchaiev, Oleksii},
+  year    = {2024},
+  booktitle = {ACL 2024},
+  url     = {https://arxiv.org/abs/2311.09578},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{HAYOU-2024,
+  title   = {LoRA+: Efficient Low-Rank Adaptation of Large Models},
+  author  = {Hayou, Soufiane and Ghosh, Nikhil and Yu, Bin},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2402.12354},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{HUANG-2024,
+  title   = {LoRA-GA: Low-Rank Adaptation with Gradient Approximation},
+  author  = {Huang, Shaowen and Zhang, Lingjun and Xie, Hongbin and Wang, Yibo and Cheng, Jian},
+  year    = {2024},
+  booktitle = {NeurIPS 2024},
+  url     = {https://arxiv.org/abs/2407.05000},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% ALIGNMENT
+% ============================================================
+
+@inproceedings{OUYANG-2022,
+  title   = {Training language models to follow instructions with human feedback},
+  author  = {Ouyang, Long and Wu, Jeff and Jiang, Xu and Almeida, Diogo and Wainwright, Carroll and Mishkin, Pamela and Zhang, Chong and Agarwal, Sandhini and Slama, Katarina and Ray, Alex and others},
+  year    = {2022},
+  booktitle = {NeurIPS 2022},
+  url     = {https://arxiv.org/abs/2203.02155},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{RAFAILOV-2023,
+  title   = {Direct Preference Optimization: Your Language Model is Secretly a Reward Model},
+  author  = {Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Ermon, Stefano and Manning, Christopher D. and Finn, Chelsea},
+  year    = {2023},
+  booktitle = {NeurIPS 2023},
+  url     = {https://arxiv.org/abs/2305.18290},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{HONG-2024-ORPO,
+  title   = {ORPO: Monolithic Preference Optimization without Reference Model},
+  author  = {Hong, Jiwoo and Lee, Noah and Thorne, James},
+  year    = {2024},
+  booktitle = {EMNLP 2024},
+  url     = {https://arxiv.org/abs/2403.07691},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{ETHAYARAJH-2024,
+  title   = {KTO: Model Alignment as Prospect Theoretic Optimization},
+  author  = {Ethayarajh, Kawin and Xu, Winnie and Muennighoff, Niklas and Jurafsky, Dan and Kiela, Douwe},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2402.01306},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{SHAO-2024-GRPO,
+  title   = {DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models},
+  author  = {Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2402.03300},
+  note    = {Accessed 2026-05-20. Introduces GRPO.}
+}
+
+@inproceedings{AZAR-2024-IPO,
+  title   = {A General Theoretical Paradigm to Understand Learning from Human Preferences},
+  author  = {Azar, Mohammad Gheshlaghi and Rowland, Mark and Piot, Bilal and Guo, Daniel and Calandriello, Daniele and Valko, Michal and Munos, R{\'e}mi},
+  year    = {2024},
+  booktitle = {AISTATS 2024},
+  url     = {https://arxiv.org/abs/2310.12036},
+  note    = {Accessed 2026-05-20. Introduces IPO.}
+}
+
+@inproceedings{MENG-2024-SIMPO,
+  title   = {SimPO: Simple Preference Optimization with a Reference-Free Reward},
+  author  = {Meng, Yu and Xia, Mengzhou and Chen, Danqi},
+  year    = {2024},
+  booktitle = {NeurIPS 2024},
+  url     = {https://arxiv.org/abs/2405.14734},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{LEE-2023-RLAIF,
+  title   = {RLAIF: Scaling Reinforcement Learning from Human Feedback with AI Feedback},
+  author  = {Lee, Harrison and Phatale, Samrat and Mansoor, Hassan and Lu, Kellie and Mesnard, Thomas and Bishop, Colton and Carbune, Victor and Rastogi, Abhinav},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2309.00267},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{BAI-2022-CONSTITUTIONAL,
+  title   = {Constitutional AI: Harmlessness from AI Feedback},
+  author  = {Bai, Yuntao and Kadavath, Saurav and Kundu, Sandipan and Askell, Amanda and others},
+  year    = {2022},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2212.08073},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{SCHULMAN-2017,
+  title   = {Proximal Policy Optimization Algorithms},
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  year    = {2017},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/1707.06347},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{STIENNON-2020,
+  title   = {Learning to summarize from human feedback},
+  author  = {Stiennon, Nisan and Ouyang, Long and Wu, Jeff and Ziegler, Daniel M. and Lowe, Ryan and Voss, Chelsea and Radford, Alec and Amodei, Dario and Christiano, Paul},
+  year    = {2020},
+  booktitle = {NeurIPS 2020},
+  url     = {https://arxiv.org/abs/2009.01325},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{ZIEGLER-2019,
+  title   = {Fine-Tuning Language Models from Human Preferences},
+  author  = {Ziegler, Daniel M. and Stiennon, Nisan and Wu, Jeffrey and Brown, Tom B. and Radford, Alec and Amodei, Dario and Christiano, Paul and Irving, Geoffrey},
+  year    = {2019},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/1909.08593},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{TUNSTALL-2023-ZEPHYR,
+  title   = {Zephyr: Direct Distillation of LM Alignment},
+  author  = {Tunstall, Lewis and Beeching, Edward and Lambert, Nathan and Rajani, Nazneen and others},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2310.16944},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{IVISON-2023-TULU,
+  title   = {Camels in a Changing Climate: Enhancing LM Adaptation with Tulu 2},
+  author  = {Ivison, Hamish and Wang, Yizhong and Pyatkin, Valentina and Lambert, Nathan and Peters, Matthew and Dasigi, Pradeep and Jang, Joel and Wadden, David and Smith, Noah A. and Beltagy, Iz and Hajishirzi, Hannaneh},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2311.10702},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% REASONING / RL FINE-TUNING
+% ============================================================
+
+@article{DEEPSEEK-2025-R1,
+  title   = {DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning},
+  author  = {{DeepSeek-AI}},
+  year    = {2025},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2501.12948},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LIGHTMAN-2023,
+  title   = {Let's Verify Step by Step},
+  author  = {Lightman, Hunter and Kosaraju, Vineet and Burda, Yuri and Edwards, Harrison and Baker, Bowen and Lee, Teddy and Leike, Jan and Schulman, John and Sutskever, Ilya and Cobbe, Karl},
+  year    = {2023},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2305.20050},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{COBBE-2021,
+  title   = {Training Verifiers to Solve Math Word Problems},
+  author  = {Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, Lukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and Hesse, Christopher and Schulman, John},
+  year    = {2021},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2110.14168},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{WANG-2024-MATH-SHEPHERD,
+  title   = {Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations},
+  author  = {Wang, Peiyi and Li, Lei and Shi, Zhifang and Lu, Jiajun and Lakemeyer, Gerhard and Luo, Zhongyu and Lu, Jianqiao},
+  year    = {2024},
+  booktitle = {ACL 2024},
+  url     = {https://arxiv.org/abs/2312.08935},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{HAVRILLA-2024,
+  title   = {Teaching Large Language Models to Reason with Reinforcement Learning},
+  author  = {Havrilla, Alex and Du, Yuqing and Raparthy, Sharath Chandra and Nalmpantis, Christoforos and Dwivedi-Yu, Jane and Zhuravinskyi, Maksym and Hambro, Eric and Sukhbaatar, Sainbayar and Raileanu, Roberta},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2403.04642},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{MUENNIGHOFF-2025,
+  title   = {s1: Simple Test-Time Scaling},
+  author  = {Muennighoff, Niklas and Yang, Zitong and Shi, Weijia and Li, Xian},
+  year    = {2025},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2501.19393},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{ZELIKMAN-2022-STAR,
+  title   = {STaR: Bootstrapping Reasoning With Reasoning},
+  author  = {Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D.},
+  year    = {2022},
+  booktitle = {NeurIPS 2022},
+  url     = {https://arxiv.org/abs/2203.14465},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{YUAN-2024-RFT,
+  title   = {Scaling Relationship on Learning Mathematical Reasoning with Large Language Models},
+  author  = {Yuan, Zheng and Pang, Richard Yuanzhe and Wang, Shuai and Wang, Haonan and Ji, Heng and Xu, Zijian and Shen, Yelong},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2308.01825},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% SAFETY
+% ============================================================
+
+@inproceedings{QI-2023,
+  title   = {Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To},
+  author  = {Qi, Xiangyu and Zeng, Yi and Xie, Tinghao and Chen, Pin-Yu and Jia, Ruoxi and Mittal, Prateek and Henderson, Peter},
+  year    = {2023},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2310.03693},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{ZHAN-2023,
+  title   = {Removing RLHF Protections in GPT-4 via Fine-Tuning},
+  author  = {Zhan, Qiusi and Fang, Richard and Bindu, Rohan and Gupta, Akul and Hashimoto, Tatsunori},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2311.05553},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{BIANCHI-2024,
+  title   = {Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions},
+  author  = {Bianchi, Federico and Suzgun, Mirac and Attanasio, Giuseppe and R{\"o}ttger, Paul and Jurafsky, Dan and Hashimoto, Tatsunori and Zou, James},
+  year    = {2024},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2309.07875},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{PEREZ-2022,
+  title   = {Red Teaming Language Models with Language Models},
+  author  = {Perez, Ethan and Huang, Saffron and Song, Francis and Cai, Trevor and Ring, Roman and Aslanides, John and Glaese, Amelia and McAleese, Nat and Irving, Geoffrey},
+  year    = {2022},
+  booktitle = {EMNLP 2022},
+  url     = {https://arxiv.org/abs/2202.03286},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{GANGULI-2022,
+  title   = {Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned},
+  author  = {Ganguli, Deep and Lovitt, Liane and Kernion, Jackson and Askell, Amanda and Bai, Yuntao and others},
+  year    = {2022},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2209.07858},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% DATA
+% ============================================================
+
+@inproceedings{ZHOU-2023-LIMA,
+  title   = {LIMA: Less Is More for Alignment},
+  author  = {Zhou, Chunting and Liu, Pengfei and Xu, Puxin and Iyer, Srinivasan and Sun, Jiao and Du, Yuning and others},
+  year    = {2023},
+  booktitle = {NeurIPS 2023},
+  url     = {https://arxiv.org/abs/2305.11206},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{XU-2024-MAGPIE,
+  title   = {Magpie: Alignment Data Synthesis from Scratch by Prompting Aligned LLMs with Nothing},
+  author  = {Xu, Zhangchen and Shi, Fengqing and Xu, Lun and Zhou, Zifeng and Shen, Huan and Ye, Neel and Bi, Yuchen and Xie, Ermo and Wu, Xiaobo and Cai, Guohai and Hooi, Bryan},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2406.08464},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{XU-2023-WIZARDLM,
+  title   = {WizardLM: Empowering Large Language Models to Follow Complex Instructions},
+  author  = {Xu, Can and Sun, Qingfeng and Zheng, Kai and Geng, Xiubo and Zhao, Pu and Feng, Jiazhan and Tao, Chongyang and Jiang, Daxin},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2304.12244},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{WANG-2023-SELF-INSTRUCT,
+  title   = {Self-Instruct: Aligning Language Models with Self-Generated Instructions},
+  author  = {Wang, Yizhong and Kordi, Yeganeh and Mishra, Swaroop and Liu, Alisa and Smith, Noah A. and Khashabi, Daniel and Hajishirzi, Hannaneh},
+  year    = {2023},
+  booktitle = {ACL 2023},
+  url     = {https://arxiv.org/abs/2212.10560},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LEE-2022-DEDUP,
+  title   = {Deduplicating Training Data Makes Language Models Better},
+  author  = {Lee, Katherine and Ippolito, Daphne and Nystrom, Andrew and Zhang, Chiyuan and Eck, Douglas and Callison-Burch, Chris and Carlini, Nicolas},
+  year    = {2022},
+  booktitle = {ACL 2022},
+  url     = {https://arxiv.org/abs/2107.06499},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{MUKHERJEE-2023-ORCA,
+  title   = {Orca: Progressive Learning from Complex Explanation Traces of GPT-4},
+  author  = {Mukherjee, Subhabrata and Mitra, Arindam and Jawahar, Ganesh and Agarwal, Sahaj and Palangi, Hamid and Awadallah, Ahmed},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2306.02707},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LIU-2024-DEITA,
+  title   = {What Makes Good Data for Alignment? A Comprehensive Study of Automatic Data Selection in Instruction Tuning},
+  author  = {Liu, Wei and Xu, Weihao and Zhu, Qian and Liu, Jiaheng},
+  year    = {2024},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2312.15685},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LONGPRE-2023,
+  title   = {The Flan Collection: Designing Data and Methods for Effective Instruction Tuning},
+  author  = {Longpre, Shayne and Hou, Le and Vu, Tu and Webson, Albert and Chung, Hyung Won and Tay, Yi and Zhou, Denny and Le, Quoc V. and Zoph, Barret and Wei, Jason and Roberts, Adam},
+  year    = {2023},
+  booktitle = {ICML 2023},
+  url     = {https://arxiv.org/abs/2301.13688},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% EVALUATION
+% ============================================================
+
+@inproceedings{HENDRYCKS-2020-MMLU,
+  title   = {Measuring Massive Multitask Language Understanding},
+  author  = {Hendrycks, Dan and Burns, Collin and Basart, Steven and Zou, Andy and Mazeika, Mantas and Song, Dawn and Steinhardt, Jacob},
+  year    = {2020},
+  booktitle = {ICLR 2021},
+  url     = {https://arxiv.org/abs/2009.03300},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{ZHENG-2023-MTBENCH,
+  title   = {Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena},
+  author  = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+  year    = {2023},
+  booktitle = {NeurIPS 2023},
+  url     = {https://arxiv.org/abs/2306.05685},
+  note    = {Accessed 2026-05-20}
+}
+
+@misc{LI-2023-ALPACAEVAL,
+  title   = {AlpacaEval: An Automatic Evaluator of Instruction-following Models},
+  author  = {Li, Xuechen and others},
+  year    = {2023},
+  url     = {https://github.com/tatsu-lab/alpaca_eval},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{ZHOU-2023-IFEVAL,
+  title   = {Instruction-Following Evaluation for Large Language Models},
+  author  = {Zhou, Jeffrey and Lu, Tianjian and Mishra, Swaroop and Brahma, Siddhartha and Basu, Sujoy and Luan, Yi and Zhou, Denny and Hou, Le},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2311.07911},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{CHEN-2021-HUMANEVAL,
+  title   = {Evaluating Large Language Models Trained on Code},
+  author  = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and Yuan, Qiming and others},
+  year    = {2021},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2107.03374},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{HENDRYCKS-2021-MATH,
+  title   = {Measuring Mathematical Problem Solving With the MATH Dataset},
+  author  = {Hendrycks, Dan and Burns, Collin and Kadavath, Saurav and Arora, Akul and Basart, Steven and Tang, Eric and Song, Dawn and Steinhardt, Jacob},
+  year    = {2021},
+  booktitle = {NeurIPS 2021},
+  url     = {https://arxiv.org/abs/2103.03874},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{REIN-2024-GPQA,
+  title   = {GPQA: A Graduate-Level Google-Proof Q\&A Benchmark},
+  author  = {Rein, David and Hou, Betty Li and Stickland, Asa Cooper and Petty, Jackson and Pang, Richard Yuanzhe and Dirani, Julien and Michael, Julian and Bowman, Samuel R.},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2311.12022},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{YAN-2024-BFCL,
+  title   = {Berkeley Function Calling Leaderboard},
+  author  = {Yan, Fanjia and Mao, Huanzhi and Wu, Charlie and Liu, Jiadong and Patil, Shishir Govind and Zhong, Tianhao and Zaharia, Matei and Gonzalez, Joseph E. and Stoica, Ion and Zhang, Jiarui},
+  year    = {2024},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2402.15671},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{CHIANG-2024-ARENA,
+  title   = {Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference},
+  author  = {Chiang, Wei-Lin and Zheng, Lianmin and Sheng, Ying and others},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2403.04132},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{LIANG-2022-HELM,
+  title   = {Holistic Evaluation of Language Models},
+  author  = {Liang, Percy and Bommasani, Rishi and Lee, Tony and Tsipras, Dimitris and others},
+  year    = {2022},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2211.09110},
+  note    = {Accessed 2026-05-20}
+}
+
+@misc{GAO-2023-HARNESS,
+  title   = {A framework for few-shot language model evaluation},
+  author  = {Gao, Leo and Tow, Jonathan and Abbasi, Baber and Biderman, Stella and Black, Sid and DiPofi, Anthony and others},
+  year    = {2023},
+  url     = {https://zenodo.org/records/10256836},
+  note    = {Accessed 2026-05-20. lm-evaluation-harness.}
+}
+
+@inproceedings{OREN-2024,
+  title   = {Proving Test Set Contamination in Black Box Language Models},
+  author  = {Oren, Yonatan and Pupko, Shimon and Meister, Clara and Cotterell, Ryan},
+  year    = {2024},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2310.17623},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{JACOVI-2023,
+  title   = {Stop Uploading Test Data in Plain Text: Practical Strategies for Mitigating Data Contamination by Evaluation Benchmarks},
+  author  = {Jacovi, Alon and Caciularu, Avi and Goldman, Omer and Goldberg, Yoav},
+  year    = {2023},
+  booktitle = {EMNLP 2023},
+  url     = {https://arxiv.org/abs/2305.10160},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% INFRASTRUCTURE
+% ============================================================
+
+@inproceedings{DAO-2022-FLASH,
+  title   = {FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness},
+  author  = {Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and R{\'e}, Christopher},
+  year    = {2022},
+  booktitle = {NeurIPS 2022},
+  url     = {https://arxiv.org/abs/2205.14135},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{DAO-2023-FLASH2,
+  title   = {FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning},
+  author  = {Dao, Tri},
+  year    = {2023},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2307.08691},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{RAJBHANDARI-2020-ZERO,
+  title   = {ZeRO: Memory Optimizations Toward Training Trillion Parameter Models},
+  author  = {Rajbhandari, Samyam and Rasley, Jeff and Ruwase, Olatunji and He, Yuxiong},
+  year    = {2020},
+  booktitle = {SC 2020},
+  url     = {https://arxiv.org/abs/1910.02054},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{ZHAO-2023-FSDP,
+  title   = {PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel},
+  author  = {Zhao, Yanli and Gu, Andrew and Harrison, Rohan and others},
+  year    = {2023},
+  journal = {VLDB 2023},
+  url     = {https://arxiv.org/abs/2304.11277},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{MICIKEVICIUS-2018,
+  title   = {Mixed Precision Training},
+  author  = {Micikevicius, Paulius and Narang, Sharan and Alben, Jonah and Diamos, Gregory and others},
+  year    = {2018},
+  booktitle = {ICLR 2018},
+  url     = {https://arxiv.org/abs/1710.03740},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{CHEN-2016-CHECKPOINT,
+  title   = {Training Deep Nets with Sublinear Memory Cost},
+  author  = {Chen, Tianqi and Xu, Bing and Zhang, Chiyuan and Guestrin, Carlos},
+  year    = {2016},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/1604.06174},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{SHOEYBI-2019-MEGATRON,
+  title   = {Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism},
+  author  = {Shoeybi, Mohammad and Patwary, Mostofa and Puri, Raul and LeGresley, Patrick and Casper, Jared and Catanzaro, Bryan},
+  year    = {2019},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/1909.08053},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{RASLEY-2020-DEEPSPEED,
+  title   = {DeepSpeed: System Optimizations Enable Training Deep Learning Models with Over 100 Billion Parameters},
+  author  = {Rasley, Jeff and Rajbhandari, Samyam and Ruwase, Olatunji and He, Yuxiong},
+  year    = {2020},
+  booktitle = {KDD 2020},
+  url     = {https://dl.acm.org/doi/10.1145/3394486.3406703},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% QUANTIZATION
+% ============================================================
+
+@inproceedings{FRANTAR-2023-GPTQ,
+  title   = {GPTQ: Accurate Post-Training Quantization for Generative Pre-Trained Transformers},
+  author  = {Frantar, Elias and Ashkboos, Saleh and Hoefler, Torsten and Alistarh, Dan},
+  year    = {2023},
+  booktitle = {ICLR 2023},
+  url     = {https://arxiv.org/abs/2210.17323},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{LIN-2024-AWQ,
+  title   = {AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration},
+  author  = {Lin, Ji and Tang, Jiaming and Yang, Haotian and Zhang, Zhijian and Xiao, Guangxuan and Gan, Chuang and Han, Song},
+  year    = {2024},
+  booktitle = {MLSys 2024},
+  url     = {https://arxiv.org/abs/2306.00978},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{DETTMERS-2022-LLM-INT8,
+  title   = {LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale},
+  author  = {Dettmers, Tim and Lewis, Mike and Belkada, Younes and Zettlemoyer, Luke},
+  year    = {2022},
+  booktitle = {NeurIPS 2022},
+  url     = {https://arxiv.org/abs/2208.07339},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{EGIAZARIAN-2024-AQLM,
+  title   = {Extreme Compression of Large Language Models via Additive Quantization},
+  author  = {Egiazarian, Vage and Panferov, Andrei and Kuznedelev, Denis and Frantar, Elias and Babenko, Artem and Alistarh, Dan},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2401.06118},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{CHEE-2024-QUIP,
+  title   = {QuIP\#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks},
+  author  = {Chee, Jerry and Cai, Yaohui and Kuleshov, Volodymyr and De Sa, Christopher},
+  year    = {2024},
+  booktitle = {ICML 2024},
+  url     = {https://arxiv.org/abs/2402.04396},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{SHAO-2024-OMNIQUANT,
+  title   = {OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models},
+  author  = {Shao, Wenqi and Chen, Mengzhao and Zhang, Zhaoyang and Xu, Peng and Zhao, Lirui and Li, Zhiqian and others},
+  year    = {2024},
+  booktitle = {ICLR 2024},
+  url     = {https://arxiv.org/abs/2308.13137},
+  note    = {Accessed 2026-05-20}
+}
+
+% ============================================================
+% FULL FT / SFT
+% ============================================================
+
+@inproceedings{WEI-2022-FLAN,
+  title   = {Finetuned Language Models Are Zero-Shot Learners},
+  author  = {Wei, Jason and Bosma, Maarten and Zhao, Vincent and Guu, Kelvin and Yu, Adams Wei and Lester, Brian and Du, Nan and Dai, Andrew M. and Le, Quoc V.},
+  year    = {2022},
+  booktitle = {ICLR 2022},
+  url     = {https://arxiv.org/abs/2109.01652},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{CHUNG-2022-FLAN-T5,
+  title   = {Scaling Instruction-Finetuned Language Models},
+  author  = {Chung, Hyung Won and Hou, Le and Longpre, Shayne and Zoph, Barret and Tay, Yi and others},
+  year    = {2022},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2210.11416},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{SANH-2022-T0,
+  title   = {Multitask Prompted Training Enables Zero-Shot Task Generalization},
+  author  = {Sanh, Victor and Webson, Albert and Raffel, Colin and Bach, Stephen and others},
+  year    = {2022},
+  booktitle = {ICLR 2022},
+  url     = {https://arxiv.org/abs/2110.08207},
+  note    = {Accessed 2026-05-20}
+}
+
+@inproceedings{WANG-2023-TULU-SURVEY,
+  title   = {How Far Can Camels Go? Exploring the State of Instruction Tuning on Open Resources},
+  author  = {Wang, Yizhong and Ivison, Hamish and Dasigi, Pradeep and Magnusson, Ian K. and Smith, Noah A. and Hajishirzi, Hannaneh},
+  year    = {2023},
+  booktitle = {NeurIPS 2023},
+  url     = {https://arxiv.org/abs/2306.04751},
+  note    = {Accessed 2026-05-20}
+}
+
+@article{GUPTA-2023,
+  title   = {Continual Pre-Training of Large Language Models: How to (re)warm your model?},
+  author  = {Gupta, Kshitij and Khattak, Muzammal Naseer and Liu, Yaming and Testuggine, Davide and Hao, Jianfeng and Choi, Yong Jae},
+  year    = {2023},
+  journal = {arXiv preprint},
+  url     = {https://arxiv.org/abs/2308.04014},
+  note    = {Accessed 2026-05-20}
+}

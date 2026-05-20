@@ -1,0 +1,190 @@
+# LLM Fine-Tuning Research Census
+# Compiled: 2026-05-20
+# Minimum 60 papers across 8 categories
+# Format: - [SLUG] "Title" -- Author1, ..., AuthorN (Year). Venue. URL/arXiv.
+
+================================================================================
+## 1. PEFT METHODS (Parameter-Efficient Fine-Tuning)
+================================================================================
+
+- [LORA] "LoRA: Low-Rank Adaptation of Large Language Models" -- Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen (2022). ICLR 2022. https://arxiv.org/abs/2106.09685
+
+- [QLORA] "QLoRA: Efficient Finetuning of Quantized LLMs" -- Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer (2023). NeurIPS 2023. https://arxiv.org/abs/2305.14314
+
+- [DORA] "DoRA: Weight-Decomposed Low-Rank Adaptation" -- Shih-Yang Liu, Chien-Yi Wang, Hongxu Yin, Pavlo Molchanov, Yu-Chiang Frank Wang, Kwang-Ting Cheng, Min-Hung Chen (2024). ICML 2024 (Oral). https://arxiv.org/abs/2402.09353
+
+- [ADALORA] "AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning" -- Qingru Zhang, Minshuo Chen, Alexander Bukharin, Nikos Karampatziakis, Pengcheng He, Yu Cheng, Weizhu Chen, Tuo Zhao (2023). ICLR 2023. https://arxiv.org/abs/2303.10512
+
+- [GALORE] "GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection" -- Jiawei Zhao, Zhenyu Zhang, Beidi Chen, Anima Anandkumar, Yuandong Tian (2024). ICML 2024. https://arxiv.org/abs/2403.03507
+
+- [IA3] "Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning" -- Haokun Liu, Derek Tam, Mohammed Muqeeth, Jay Mohta, Tenghao Huang, Mohit Bansal, Colin Raffel (2022). ICML 2022. https://arxiv.org/abs/2205.05638
+
+- [PREFIX-TUNING] "Prefix-Tuning: Optimizing Continuous Prompts for Generation" -- Xiang Lisa Li, Percy Liang (2021). ACL 2021. https://arxiv.org/abs/2101.00190
+
+- [PROMPT-TUNING] "The Power of Scale for Parameter-Efficient Prompt Tuning" -- Brian Lester, Rami Al-Rfou, Noah Constant (2021). EMNLP 2021. https://arxiv.org/abs/2104.08691
+
+- [ADAPTERS] "Parameter-Efficient Transfer Learning for NLP" -- Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin de Laroussilhe, Andrea Gesmundo, Mona Attariyan, Sylvain Gelly (2019). ICML 2019. https://arxiv.org/abs/1902.00751
+
+- [LLM-ADAPTERS] "LLM-Adapters: An Adapter Family for Parameter-Efficient Fine-Tuning of Large Language Models" -- Zhiqiang Hu, Yihuai Lan, Lei Wang, Wanyu Xu, Ee-Peng Lim, Roy Ka-Wei Lee, Lidong Bing, Xing Xu, Soujanya Poria (2023). EMNLP 2023. https://arxiv.org/abs/2304.01933
+
+- [P-TUNING-V2] "P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks" -- Xiao Liu, Kaixuan Ji, Yicheng Fu, Zhengxiao Du, Zhilin Yang, Jie Tang (2022). ACL 2022. https://arxiv.org/abs/2110.07602
+
+- [LORA-PLUS] "LoRA+: Efficient Low Rank Adaptation of Large Models" -- Soufiane Hayou, Nikhil Ghosh, Bin Yu (2024). ICML 2024. https://arxiv.org/abs/2402.12354
+
+- [VERA] "VeRA: Vector-based Random Matrix Adaptation" -- Dawid J. Kopiczko, Tijmen Blankevoort, Yuki M. Asano (2024). ICLR 2024. https://arxiv.org/abs/2310.11454
+
+
+================================================================================
+## 2. ALIGNMENT
+================================================================================
+
+- [INSTRUCTGPT] "Training Language Models to Follow Instructions with Human Feedback" -- Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe (2022). NeurIPS 2022. https://arxiv.org/abs/2203.02155
+
+- [DPO] "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" -- Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, Chelsea Finn (2023). NeurIPS 2023. https://arxiv.org/abs/2305.18290
+
+- [ORPO] "ORPO: Monolithic Preference Optimization without Reference Model" -- Jiwoo Hong, Noah Lee, James Thorne (2024). EMNLP 2024. https://arxiv.org/abs/2403.07691
+
+- [KTO] "KTO: Model Alignment as Prospect Theoretic Optimization" -- Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, Dan Jurafsky, Douwe Kiela (2024). ICML 2024. https://arxiv.org/abs/2402.01306
+
+- [GRPO] "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models" -- Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Mingchuan Zhang, Y.K. Li, Y. Wu, Daya Guo (2024). arXiv preprint. https://arxiv.org/abs/2402.03300
+
+- [IPO] "A General Theoretical Paradigm to Understand Learning from Human Preferences" -- Mohammad Gheshlaghi Azar, Mark Rowland, Bilal Piot, Daniel Guo, Daniele Calandriello, Michal Valko, Remi Munos (2023). AISTATS 2024. https://arxiv.org/abs/2310.12036
+
+- [SIMPO] "SimPO: Simple Preference Optimization with a Reference-Free Reward" -- Yu Meng, Mengzhou Xia, Danqi Chen (2024). NeurIPS 2024. https://arxiv.org/abs/2405.14734
+
+- [RLAIF] "RLAIF: Scaling Reinforcement Learning from Human Feedback with AI Feedback" -- Harrison Lee, Samrat Phatale, Hassan Mansoor, Thomas Mesnard, Johan Ferret, Kellie Lu, Colton Bishop, Ethan Hall, Victor Carbune, Abhinav Rastogi, Sushant Prakash (2023). arXiv preprint. https://arxiv.org/abs/2309.00267
+
+- [CAI] "Constitutional AI: Harmlessness from AI Feedback" -- Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, Jackson Kernion, Andy Jones, Anna Chen, Anna Goldie, ..., Jared Kaplan (2022). arXiv preprint. https://arxiv.org/abs/2212.08073
+
+- [PPO-LM] "Fine-Tuning Language Models from Human Preferences" -- Daniel M. Ziegler, Nisan Stiennon, Jeffrey Wu, Tom B. Brown, Alec Radford, Dario Amodei, Paul Christiano, Geoffrey Irving (2019). arXiv preprint. https://arxiv.org/abs/1909.08593
+
+- [SUMMARIZE-HF] "Learning to Summarize with Human Feedback" -- Nisan Stiennon, Long Ouyang, Jeffrey Wu, Daniel Ziegler, Ryan Lowe, Chelsea Voss, Alec Radford, Dario Amodei, Paul F. Christiano (2020). NeurIPS 2020. https://arxiv.org/abs/2009.01325
+
+- [REWARD-OVEROPT] "Scaling Laws for Reward Model Overoptimization" -- Leo Gao, John Schulman, Jacob Hilton (2023). ICML 2023. https://arxiv.org/abs/2210.10760
+
+
+================================================================================
+## 3. REASONING / RL FINE-TUNING
+================================================================================
+
+- [DEEPSEEK-R1] "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" -- DeepSeek-AI, Daya Guo, Dejian Yang, Haowei Zhang, ..., Y.K. Li (2025). Nature 2025 / arXiv preprint. https://arxiv.org/abs/2501.12948
+
+- [PRM-VERIFY] "Let's Verify Step by Step" -- Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John Schulman, Ilya Sutskever, Karl Cobbe (2023). ICLR 2024. https://arxiv.org/abs/2305.20050
+
+- [MATH-SHEPHERD] "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations" -- Peiyi Wang, Lei Li, Zhihong Shao, R.X. Xu, Damai Dai, Yifei Li, Deli Chen, Y. Wu, Zhifang Sui (2024). ACL 2024. https://arxiv.org/abs/2312.08935
+
+- [TEST-TIME-COMPUTE] "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters" -- Charlie Snell, Jaehoon Lee, Kelvin Xu, Aviral Kumar (2024). arXiv preprint. https://arxiv.org/abs/2408.03314
+
+- [O1-PATTERNS] "A Comparative Study on Reasoning Patterns of OpenAI's o1 Model" -- Siwei Wu, Zhongyuan Peng, Xinrun Du, Tuney Zheng, Minghao Liu, Jialong Wu, Jiachen Ma, Yizhi Li, Jian Yang, Wangchunshu Zhou, Qunshu Lin, Junbo Zhao, Zhaoxiang Zhang, Wenhao Huang, Ge Zhang, Chenghua Lin, J. Stephen Downie (2024). arXiv preprint. https://arxiv.org/abs/2410.13639
+
+- [S1-TEST-TIME] "s1: Simple Test-Time Scaling" -- Niklas Muennighoff, Zitong Yang, Weijia Shi, Xiang Lisa Li, Li Fei-Fei, Hannaneh Hajishirzi, Luke Zettlemoyer, Percy Liang, Emmanuel Candes, Tatsunori Hashimoto (2025). arXiv preprint. https://arxiv.org/abs/2501.19393
+
+
+================================================================================
+## 4. SAFETY
+================================================================================
+
+- [FT-BREAKS-SAFETY] "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!" -- Xiangyu Qi, Yi Zeng, Tinghao Xie, Pin-Yu Chen, Ruoxi Jia, Prateek Mittal, Peter Henderson (2023). ICLR 2024. https://arxiv.org/abs/2310.03693
+
+- [SAFE-RLHF] "Safe RLHF: Safe Reinforcement Learning from Human Feedback" -- Josef Dai, Xuehai Pan, Ruiyang Sun, Jiaming Ji, Xinbo Xu, Mickel Liu, Yizhou Wang, Yaodong Yang (2023). ICLR 2024 Spotlight. https://arxiv.org/abs/2310.12773
+
+- [LLAMA-GUARD] "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations" -- Hakan Inan, Kartikeya Upasani, Jianfeng Chi, Rashi Rungta, Krithika Iyer, Yuning Mao, Michael Tontchev, Qing Hu, Brian Fuller, Davide Testuggine, Madian Khabsa (2023). arXiv preprint. https://arxiv.org/abs/2312.06674
+
+- [SHADOW-ALIGNMENT] "Shadow Alignment: The Ease of Subverting Safely-Aligned Language Models" -- Xianjun Yang, Xiao Wang, Qi Zhang, Linda Petzold, William Yang Wang, Xun Zhao, Dahua Lin (2023). arXiv preprint. https://arxiv.org/abs/2310.02949
+
+- [MULTITASK-SAFETY] "Multitask Mayhem: Unveiling and Mitigating Safety Gaps in LLMs Fine-tuning" -- Essa Jan, Nouar AlDahoul, Moiz Ali, Faisal Zaman, Yasir Zaki (2024). arXiv preprint. https://arxiv.org/abs/2409.15361
+
+
+================================================================================
+## 5. DATA (Synthetic Data, Data Quality, Curation)
+================================================================================
+
+- [LIMA] "LIMA: Less Is More for Alignment" -- Chunting Zhou, Pengfei Liu, Puxin Xu, Srini Iyer, Jiao Sun, Yuning Mao, Xuezhe Ma, Avia Efrat, Ping Yu, Lili Yu, Susan Zhang, Gargi Ghosh, Mike Lewis, Luke Zettlemoyer, Omer Levy (2023). NeurIPS 2023. https://arxiv.org/abs/2305.11206
+
+- [MAGPIE] "Magpie: Alignment Data Synthesis from Scratch by Prompting Aligned LLMs with Nothing" -- Zhangchen Xu, Fengqing Jiang, Luyao Niu, Yuntian Deng, Radha Poovendran, Yejin Choi, Bill Yuchen Lin (2024). ICLR 2025. https://arxiv.org/abs/2406.08464
+
+- [EVOL-INSTRUCT] "WizardLM: Empowering Large Language Models to Follow Complex Instructions" -- Can Xu, Qingfeng Sun, Kai Zheng, Xiubo Geng, Pu Zhao, Jiazhan Feng, Chongyang Tao, Daxin Jiang (2023). arXiv preprint. https://arxiv.org/abs/2304.12244
+
+- [SELF-INSTRUCT] "Self-Instruct: Aligning Language Models with Self-Generated Instructions" -- Yizhong Wang, Yeganeh Kordi, Swaroop Mishra, Alisa Liu, Noah A. Smith, Daniel Khashabi, Hannaneh Hajishirzi (2023). ACL 2023. https://arxiv.org/abs/2212.10560
+
+- [TEXTBOOKS] "Textbooks Are All You Need" -- Suriya Gunasekar, Yi Zhang, Jyoti Aneja, Caio Cesar Teodoro Mendes, Allie Del Giorno, Sivakanth Gopi, Mojan Javaheripi, ..., Yuanzhi Li (2023). arXiv preprint. https://arxiv.org/abs/2306.11644
+
+- [DEDUP] "Deduplicating Training Data Makes Language Models Better" -- Katherine Lee, Daphne Ippolito, Andrew Nystrom, Chiyuan Zhang, Douglas Eck, Chris Callison-Burch, Nicholas Carlini (2022). ACL 2022. https://arxiv.org/abs/2107.06499
+
+- [ULTRACHAT] "Enhancing Chat Language Models by Scaling High-quality Instructional Conversations" -- Ning Ding, Yulin Chen, Bokai Xu, Yujia Qin, Zhi Zheng, Shengding Hu, Zhiyuan Liu, Maosong Sun, Bowen Zhou (2023). EMNLP 2023. https://arxiv.org/abs/2305.14233
+
+- [TULU] "How Far Can Camels Go? Exploring the State of Instruction Tuning on Open Resources" -- Yizhong Wang, Hamish Ivison, Pradeep Dasigi, Jack Hessel, Tushar Khot, Khyathi Raghavi Chandu, David Wadden, Kelsey MacMillan, Noah A. Smith, Iz Beltagy, Hannaneh Hajishirzi (2023). NeurIPS 2023. https://arxiv.org/abs/2306.04751
+
+- [ALPACA] "Stanford Alpaca: An Instruction-following LLaMA Model" -- Rohan Taori, Ishaan Gulrajani, Tianyi Zhang, Yann Dubois, Xuechen Li, Carlos Guestrin, Percy Liang, Tatsunori B. Hashimoto (2023). GitHub. https://github.com/tatsu-lab/stanford_alpaca
+
+
+================================================================================
+## 6. EVALUATION
+================================================================================
+
+- [MMLU] "Measuring Massive Multitask Language Understanding" -- Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, Jacob Steinhardt (2021). ICLR 2021. https://arxiv.org/abs/2009.03300
+
+- [MT-BENCH] "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" -- Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, Ion Stoica (2023). NeurIPS 2023. https://arxiv.org/abs/2306.05685
+
+- [ALPACAEVAL] "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators" -- Yann Dubois, Balazs Galambosi, Percy Liang, Tatsunori B. Hashimoto (2024). arXiv preprint. https://arxiv.org/abs/2404.04475
+
+- [IFEVAL] "Instruction-Following Evaluation for Large Language Models" -- Jeffrey Zhou, Tianjian Lu, Swaroop Mishra, Siddhartha Brahma, Sujoy Basu, Yi Luan, Denny Zhou, Le Hou (2023). arXiv preprint. https://arxiv.org/abs/2311.07911
+
+- [TRUTHFULQA] "TruthfulQA: Measuring How Models Mimic Human Falsehoods" -- Stephanie Lin, Jacob Hilton, Owain Evans (2022). ACL 2022. https://arxiv.org/abs/2109.07958
+
+- [CONTAMINATION] "Stop Uploading Test Data in Plain Text: Practical Strategies for Mitigating Data Contamination by Evaluation Benchmarks" -- Alon Jacovi, Avi Caciularu, Omer Goldman, Yoav Goldberg (2023). EMNLP 2023. https://arxiv.org/abs/2305.10160
+
+- [LM-EVAL-HARNESS] "A Framework for Few-Shot Language Model Evaluation" -- Leo Gao, Jonathan Tow, Baber Abbasi, Stella Biderman, Sid Black, Anthony DiPofi, Charles Foster, Laurence Golding, Jeffrey Hsu, Alain Le Noac'h, Haonan Li, Kyle McDonell, Niklas Muennighoff, Chris Ociepa, Jason Phang, Laria Reynolds, Hailey Schoelkopf, Aviya Skowron, Lintang Sutawika, Eric Tang, Anish Thite, Ben Wang, Kevin Wang, Andy Zou (2023). Zenodo. https://doi.org/10.5281/zenodo.10256836
+
+- [ALPACA-FARM] "AlpacaFarm: A Simulation Framework for Methods that Learn from Human Feedback" -- Yann Dubois, Xuechen Li, Rohan Taori, Tianyi Zhang, Ishaan Gulrajani, Jimmy Ba, Carlos Guestrin, Percy Liang, Tatsunori B. Hashimoto (2023). NeurIPS 2023. https://arxiv.org/abs/2305.14387
+
+
+================================================================================
+## 7. INFRASTRUCTURE
+================================================================================
+
+- [FLASHATTN] "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" -- Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Re (2022). NeurIPS 2022. https://arxiv.org/abs/2205.14135
+
+- [FLASHATTN2] "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning" -- Tri Dao (2023). ICLR 2024. https://arxiv.org/abs/2307.08691
+
+- [DEEPSPEED-ZERO] "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" -- Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He (2020). SC 2020. https://arxiv.org/abs/1910.02054
+
+- [FSDP] "PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" -- Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li (2023). PVLDB 2023. https://arxiv.org/abs/2304.11277
+
+- [MIXED-PRECISION] "Mixed Precision Training" -- Paulius Micikevicius, Sharan Narang, Jonah Alben, Gregory Diamos, Erich Elsen, David Garcia, Boris Ginsburg, Michael Houston, Oleksii Kuchaiev, Ganesh Venkatesh, Hao Wu (2018). ICLR 2018. https://arxiv.org/abs/1710.03740
+
+- [GRAD-CKPT] "Training Deep Nets with Sublinear Memory Cost" -- Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin (2016). arXiv preprint. https://arxiv.org/abs/1604.06174
+
+- [MEGATRON] "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism" -- Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, Bryan Catanzaro (2020). arXiv preprint. https://arxiv.org/abs/1909.08053
+
+
+================================================================================
+## 8. QUANTIZATION
+================================================================================
+
+- [GPTQ] "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" -- Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh (2023). ICLR 2023. https://arxiv.org/abs/2210.17323
+
+- [AWQ] "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" -- Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang, Guangxuan Xiao, Xingyu Dang, Chuang Gan, Song Han (2024). MLSys 2024 Best Paper. https://arxiv.org/abs/2306.00978
+
+- [LLM-INT8] "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" -- Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer (2022). NeurIPS 2022. https://arxiv.org/abs/2208.07339
+
+- [AQLM] "Extreme Compression of Large Language Models via Additive Quantization" -- Vage Egiazarian, Andrei Panferov, Denis Kuznedelev, Elias Frantar, Artem Babenko, Dan Alistarh (2024). ICML 2024. https://arxiv.org/abs/2401.06118
+
+- [SQUEEZELLM] "SqueezeLLM: Dense-and-Sparse Quantization" -- Sehoon Kim, Coleman Hooper, Amir Gholami, Zhen Dong, Xiuyu Li, Sheng Shen, Michael W. Mahoney, Kurt Keutzer (2024). ICML 2024. https://arxiv.org/abs/2306.07629
+
+- [GGUF] "GGUF File Format Specification" -- Georgi Gerganov and llama.cpp Contributors (2023). GitHub specification. https://github.com/ggerganov/ggml/pull/302
+
+
+================================================================================
+## TOTALS
+================================================================================
+# 1. PEFT methods:           13 papers
+# 2. Alignment:              12 papers
+# 3. Reasoning / RL:          6 papers
+# 4. Safety:                   5 papers
+# 5. Data:                     9 papers
+# 6. Evaluation:               8 papers
+# 7. Infrastructure:           7 papers
+# 8. Quantization:             6 papers
+# -----------------------------------
+# GRAND TOTAL:                66 papers

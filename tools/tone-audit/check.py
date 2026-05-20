@@ -82,6 +82,10 @@ def main() -> int:
     failures: list[str] = []
 
     for md_file in md_files:
+        # Skip paper annotation stubs — they contain paper titles verbatim
+        if "99-bibliography/papers" in str(md_file):
+            continue
+
         text = md_file.read_text()
         lines = text.splitlines()
         text_lower = text.lower()
