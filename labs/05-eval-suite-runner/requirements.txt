@@ -1,0 +1,4 @@
+torch>=2.4
+transformers>=4.46
+lm-eval>=0.4
+accelerate>=1.0

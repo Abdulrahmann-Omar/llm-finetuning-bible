@@ -1,0 +1,45 @@
+# Lab 09: Multi-Stage SFT → DPO → GRPO — Run Manifest
+chapter: docs/07-playbooks/getting-started.md
+model: meta-llama/Llama-3.1-8B
+datasets:
+  sft: HuggingFaceH4/ultrachat_200k (train_sft[:10000])
+  dpo: argilla/ultrafeedback-binarized-preferences-cleaned (train[:5000])
+  grpo: openai/gsm8k (train[:2000])
+framework: trl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA RTX 4090 24GB
+stages:
+  - name: sft
+    batch_size: 2
+    gradient_accumulation_steps: 8
+    learning_rate: 2e-4
+    epochs: 1
+  - name: dpo
+    batch_size: 2
+    gradient_accumulation_steps: 4
+    learning_rate: 5e-5
+    beta: 0.1
+    epochs: 1
+  - name: grpo
+    batch_size: 2
+    gradient_accumulation_steps: 4
+    learning_rate: 1e-5
+    num_generations: 4
+    epochs: 1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+quantization: nf4
+seed: 42
+training_time_hours: <!-- UNVERIFIED: ~3h total on RTX 4090 -->
+final_eval:
+  mmlu_5shot: <!-- UNVERIFIED -->
+  ifeval: <!-- UNVERIFIED -->
+  gsm8k_5shot: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/sft_adapter
+  - runs/42/dpo_adapter
+  - runs/42/grpo_adapter
+  - runs/42/env.txt

@@ -1,0 +1,24 @@
+# Lab 05: Eval Suite Runner — Run Manifest
+chapter: docs/05-evaluation/00-eval-charter.md
+model: meta-llama/Llama-3.1-8B-Instruct
+dataset: N/A (evaluation only)
+framework: lm-evaluation-harness
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA T4 16GB (Colab free)
+benchmarks:
+  - mmlu_5shot
+  - ifeval
+  - gsm8k_5shot
+seed: 42
+final_eval:
+  mmlu_5shot: <!-- UNVERIFIED -->
+  ifeval: <!-- UNVERIFIED -->
+  gsm8k_5shot: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/eval.json
+  - runs/42/mmlu.log
+  - runs/42/ifeval.log
+  - runs/42/gsm8k.log
+  - runs/42/env.txt

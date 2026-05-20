@@ -1,0 +1,10 @@
+{"instruction": "Explain the difference between supervised fine-tuning and RLHF in two paragraphs."}
+{"instruction": "Write a Python function that implements binary search with proper error handling."}
+{"instruction": "Summarize the key findings of the attention mechanism paper in three bullet points."}
+{"instruction": "Convert this SQL query to a Pandas equivalent: SELECT name, AVG(score) FROM students GROUP BY name HAVING AVG(score) > 80"}
+{"instruction": "Explain why gradient checkpointing reduces memory usage but increases training time."}
+{"instruction": "Write a bash one-liner that finds all Python files modified in the last 24 hours."}
+{"instruction": "Compare and contrast LoRA and full fine-tuning for a 7B parameter model."}
+{"instruction": "Explain the concept of KV-cache and why it matters for inference speed."}
+{"instruction": "Write a unit test for a function that validates email addresses."}
+{"instruction": "Describe three common failure modes when fine-tuning language models on small datasets."}

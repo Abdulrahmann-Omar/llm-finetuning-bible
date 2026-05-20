@@ -1,0 +1,7 @@
+axolotl>=0.6
+torch>=2.4
+transformers>=4.46
+peft>=0.14
+datasets>=3.0
+bitsandbytes>=0.44
+accelerate>=1.0

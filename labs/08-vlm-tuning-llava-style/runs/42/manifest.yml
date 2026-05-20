@@ -1,0 +1,31 @@
+# Lab 08: VLM Fine-Tuning (LLaVA-Style) — Run Manifest
+chapter: docs/02-methods/peft/01-lora.md
+model: llava-hf/llava-1.5-7b-hf
+dataset: HuggingFaceM4/llava-instruct-mix-vsft
+dataset_subset: train[:2000]
+framework: trl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA RTX 4090 24GB
+batch_size: 1
+gradient_accumulation_steps: 8
+effective_batch_size: 8
+sequence_length: 2048
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: nf4
+double_quantization: true
+learning_rate: 2e-5
+lr_scheduler: cosine
+warmup_ratio: 0.1
+seed: 42
+epochs: 1
+training_time_hours: <!-- UNVERIFIED: ~0.5h on RTX 4090 -->
+final_eval:
+  vqa_accuracy: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/train.log
+  - runs/42/env.txt

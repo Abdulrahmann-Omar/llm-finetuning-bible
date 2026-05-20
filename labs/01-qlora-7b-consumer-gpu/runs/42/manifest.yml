@@ -1,0 +1,36 @@
+# Lab 01: QLoRA 7B on Consumer GPU — Run Manifest
+# Schema per §3.4 of the project brief
+chapter: docs/02-methods/peft/02-qlora.md
+model: meta-llama/Llama-3.1-8B
+dataset: HuggingFaceH4/ultrachat_200k
+dataset_subset: train_sft[:10000]
+framework: trl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA RTX 4090 24GB
+batch_size: 2
+gradient_accumulation_steps: 8
+effective_batch_size: 16
+sequence_length: 2048
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: nf4
+double_quantization: true
+learning_rate: 2e-4
+lr_scheduler: cosine
+warmup_ratio: 0.05
+seed: 42
+epochs: 1
+training_time_hours: <!-- UNVERIFIED: ~0.4h on RTX 4090 -->
+final_eval:
+  mmlu_5shot: <!-- UNVERIFIED -->
+  ifeval: <!-- UNVERIFIED -->
+  gsm8k_5shot: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/train.log
+  - runs/42/eval.json
+  - runs/42/env.txt
+  - runs/42/decontam.log

@@ -1,0 +1,20 @@
+# Lab 06: Synthetic Data Pipeline — Run Manifest
+chapter: docs/04-data/00-data-charter.md
+model: N/A (data generation only)
+dataset: self-generated from seeds.jsonl
+framework: openai-python
+framework_version_date: 2026-05-20
+hardware: CPU only (API-based)
+seed: 42
+seed_count: 10
+generation_model: gpt-4o-mini
+temperature: 0.7
+final_stats:
+  generated: <!-- UNVERIFIED -->
+  filtered: <!-- UNVERIFIED -->
+  final: <!-- UNVERIFIED -->
+artifacts:
+  - runs/42/generated_raw.jsonl
+  - runs/42/sft_dataset.jsonl
+  - runs/42/stats.json
+  - runs/42/env.txt

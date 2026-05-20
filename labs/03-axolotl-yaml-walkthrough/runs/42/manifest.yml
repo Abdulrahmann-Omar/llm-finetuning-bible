@@ -1,0 +1,31 @@
+# Lab 03: Axolotl YAML Walkthrough — Run Manifest
+chapter: docs/03-frameworks/01-axolotl.md
+model: meta-llama/Llama-3.1-8B
+dataset: HuggingFaceH4/ultrachat_200k
+dataset_subset: train_sft[:10000]
+framework: axolotl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA T4 16GB (Colab free)
+batch_size: 2
+gradient_accumulation_steps: 8
+effective_batch_size: 16
+sequence_length: 2048
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: nf4
+double_quantization: true
+learning_rate: 2e-4
+lr_scheduler: cosine
+warmup_ratio: 0.05
+seed: 42
+epochs: 1
+training_time_hours: <!-- UNVERIFIED: ~1.5h on T4 -->
+final_eval:
+  mmlu_5shot: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/train.log
+  - runs/42/env.txt

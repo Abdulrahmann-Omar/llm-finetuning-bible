@@ -1,0 +1,35 @@
+# Lab 02: DPO Alignment on Colab — Run Manifest
+chapter: docs/02-methods/alignment/01-dpo.md
+model: meta-llama/Llama-3.1-8B-Instruct
+dataset: argilla/ultrafeedback-binarized-preferences-cleaned
+dataset_subset: train[:5000]
+framework: trl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA T4 16GB (Colab free)
+batch_size: 2
+gradient_accumulation_steps: 4
+effective_batch_size: 8
+sequence_length: 1024
+max_prompt_length: 512
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: nf4
+double_quantization: true
+learning_rate: 5e-5
+lr_scheduler: cosine
+warmup_ratio: 0.1
+beta: 0.1
+seed: 42
+epochs: 1
+training_time_hours: <!-- UNVERIFIED: ~1h on T4 -->
+final_eval:
+  ifeval: <!-- UNVERIFIED -->
+  mt_bench: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/train.log
+  - runs/42/eval.json
+  - runs/42/env.txt

@@ -1,0 +1,3 @@
+torch>=2.4
+torchtune>=0.4
+torchao>=0.7

@@ -1,0 +1,35 @@
+# Lab 07: GRPO R1-Style Reasoning — Run Manifest
+chapter: docs/02-methods/alignment/05-grpo.md
+model: meta-llama/Llama-3.1-8B-Instruct
+dataset: openai/gsm8k
+dataset_subset: train[:2000]
+framework: trl
+framework_commit: <!-- UNVERIFIED: pin during Phase 6 -->
+framework_version_date: 2026-05-20
+hardware: 1x NVIDIA RTX 4090 24GB
+batch_size: 2
+gradient_accumulation_steps: 4
+effective_batch_size: 8
+num_generations: 4
+max_completion_length: 512
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: nf4
+double_quantization: true
+learning_rate: 1e-5
+lr_scheduler: cosine
+warmup_ratio: 0.1
+seed: 42
+epochs: 1
+reward_functions: [format_reward, correctness_reward]
+training_time_hours: <!-- UNVERIFIED: ~0.7h on RTX 4090 -->
+final_eval:
+  gsm8k_5shot: <!-- UNVERIFIED -->
+  format_compliance: <!-- UNVERIFIED -->
+  contamination_check: pending
+artifacts:
+  - runs/42/train.log
+  - runs/42/eval.json
+  - runs/42/env.txt
