@@ -1,6 +1,6 @@
 # Working Plan
 
-## Current Phase: 5 — Labs
+## Current Phase: 6 — Framework Integrations
 ## Status: COMPLETE
 
 ### Completed Phases
@@ -52,6 +52,13 @@ during Phase 8 (QA + voice unification).
 - [x] All 10 labs have runs/42/manifest.yml
 - [x] CI green
 
+### Phase 6 — Framework Integrations: COMPLETE
+12 framework chapters (requirement: ≥10):
+- [x] axolotl, torchtune, TRL, unsloth, LLaMA-Factory
+- [x] PEFT, DeepSpeed, FSDP, Megatron-LM, LitGPT, Accelerate, mlx-lm
+- [x] All have framework_commit_pinned and framework_pin_date frontmatter
+- [x] CI green
+
 ### Session Log
 - 2026-05-20: Phases 0-4 completed in one session.
   - 82 verified citations in references.bib
@@ -62,3 +69,6 @@ during Phase 8 (QA + voice unification).
 - 2026-05-20: Phase 5 completed.
   - 10 labs with full scaffolding
   - 5 Colab T4-compatible, 2 T0 (no GPU), 3 T2+ only
+- 2026-05-20: Phase 6 completed.
+  - 12 framework chapters + 1 survey = 13 files
+  - TRL, unsloth, LLaMA-Factory, PEFT, DeepSpeed, FSDP, Megatron, LitGPT, Accelerate, mlx-lm
